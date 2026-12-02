@@ -1,9 +1,11 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.candles .cwax[fill='#2a2d36']{fill-opacity:.07!important;stroke:rgba(255,255,255,.10);stroke-width:.8px;stroke-dasharray:3 3}.cplate{fill:#1a1f2e;stroke:rgba(255,255,255,.12);stroke-width:1}.ccup{fill:#2a3145;stroke:rgba(255,255,255,.15);stroke-width:1}.cnotch{stroke:var(--tick);stroke-width:1.6;stroke-linecap:round;opacity:.7}.cwick{stroke:#f3ecdc;stroke-width:2.6;stroke-linecap:round;filter:drop-shadow(0 0 1px rgba(0,0,0,.6))}.cwick.lit{display:none}.cflame .cwick{display:inline;stroke:#1a1008;filter:none}.cfo{fill:#ffb52e;filter:drop-shadow(0 0 4px rgba(255,170,40,.9))}.cfi{fill:#fff6d8}.cglow{fill:rgba(255,190,80,.2);filter:blur(5px)}@keyframes flick{0%,100%{transform:scale(1,1) skewX(0)}30%{transform:scale(.94,1.06) skewX(2deg)}60%{transform:scale(1.04,.95) skewX(-2deg)}}.csmoke{fill:none;stroke:rgba(210,215,230,.35);stroke-width:2;stroke-linecap:round;animation:smoke 4s ease-in-out infinite}@keyframes smoke{0%,100%{opacity:.25}50%{opacity:.55}}.clab{font:600 15px 'Manrope',system-ui,sans-serif;fill:var(--fg);opacity:.85}.clab.past{opacity:.35}.clab.now{fill:#4ee38a;opacity:1;filter:drop-shadow(0 0 4px rgba(78,227,138,.8))}@media (prefers-reduced-motion:reduce){.cflame>*,.csmoke{animation:none}}
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.candles .cwax[fill='#2a2d36']{fill-opacity:.07!important;stroke:rgba(255,255,255,.10);stroke-width:.8px;stroke-dasharray:3 3}.cplate{fill:#1a1f2e;stroke:rgba(255,255,255,.12);stroke-width:1}.ccup{fill:#2a3145;stroke:rgba(255,255,255,.15);stroke-width:1}.cnotch{stroke:rgba(255,255,255,.55);stroke-width:1.4;pointer-events:none}.cwick{stroke:#f3ecdc;stroke-width:2.6;stroke-linecap:round;filter:drop-shadow(0 0 1px rgba(0,0,0,.6))}.cwick.lit{display:none}.cflame .cwick{display:inline;stroke:#1a1008;filter:none}.cfo{fill:#ffb52e;filter:drop-shadow(0 0 4px rgba(255,170,40,.9))}.cfi{fill:#fff6d8}.cglow{fill:rgba(255,190,80,.2);filter:blur(5px)}@keyframes flick{0%,100%{transform:scale(1,1) skewX(0)}30%{transform:scale(.94,1.06) skewX(2deg)}60%{transform:scale(1.04,.95) skewX(-2deg)}}.csmoke{fill:none;stroke:rgba(210,215,230,.35);stroke-width:2;stroke-linecap:round;animation:smoke 4s ease-in-out infinite}@keyframes smoke{0%,100%{opacity:.25}50%{opacity:.55}}.clab{font:600 15px 'Manrope',system-ui,sans-serif;fill:var(--fg);opacity:.85}.clab.past{opacity:.35}.clab.now{fill:#4ee38a;opacity:1;filter:drop-shadow(0 0 4px rgba(78,227,138,.8))}@media (prefers-reduced-motion:reduce){.cflame>*,.csmoke{animation:none}}
 .cdlrnum{font:600 11px 'Manrope',system-ui,sans-serif;fill:var(--fg);opacity:.8}.cdlrnum.past{opacity:.3}
 svg text.sqlab.cdlm{font-size:10px}svg text.sqlab.cdlm.cur{font-size:11.5px}
 .cflt{font:800 7.6px 'Poppins',system-ui,sans-serif;fill:#7a2a00;letter-spacing:-.02em}.cfi{fill:#fff3c4!important}
 .cdltime .neon-tube,.cdltime .neon-core{font-size:38px}.cdltime .neon-tube.neon-min,.cdltime .neon-core.neon-min{font-size:32px}.cdltime .tdate{font-size:12.5px}
 .rcand{fill-opacity:.9;stroke:rgba(0,0,0,.35);stroke-width:.6}.rcand.inb{fill-opacity:1;filter:drop-shadow(0 0 3px rgba(255,205,70,.8))}.rcand.cur{fill-opacity:1;stroke:#4ee38a;stroke-width:1.2;filter:drop-shadow(0 0 3px rgba(78,227,138,.9))}.rcwick{stroke:#f3ecdc;stroke-width:1.8;stroke-linecap:round;filter:drop-shadow(0 0 .8px rgba(0,0,0,.6))}.rcglow{fill:rgba(255,190,80,.35);filter:blur(2px)}
+.candles .cwax.curcand[fill='#2a2d36']{fill:#c9d2e8!important;fill-opacity:.16!important;stroke:rgba(255,255,255,.55);stroke-width:1.1px;stroke-dasharray:4 3}
+.cmelt{stroke:#fff3d0;stroke-width:1.1;filter:drop-shadow(0 0 1.5px rgba(255,200,90,.9))}
 </style></head><body>
 <title>My 24-Hour Day</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -2295,8 +2297,8 @@ function drawCandles(svg,Z,sched){
   while(svg.firstChild)svg.removeChild(svg.firstChild);
   const XS=[C-80,C,C+80],W=46,TOP=CY-40,H=132,SEG=H/6,GAP=1.4,BOT=TOP+H;
   const segY=r=>TOP+r*SEG;
-  const geo=(i,fr,s0)=>{const k=Math.floor(i/6),r=i%6,x=XS[k]-W/2,y1=segY(r)+(r?GAP/2:0)+(s0||0)*(SEG-GAP),y2=fr==null?segY(r+1)-GAP/2:segY(r)+(r?GAP/2:0)+fr*(SEG-GAP);
-    const rt=r===0&&!(s0>0)?7:0;return rt?`M${x} ${y2}V${y1+rt}Q${x} ${y1} ${x+rt} ${y1}H${x+W-rt}Q${x+W} ${y1} ${x+W} ${y1+rt}V${y2}Z`:`M${x} ${y1}H${x+W}V${y2}H${x}Z`};
+  const geo=(i,fr,s0,flat)=>{const k=Math.floor(i/6),r=i%6,x=XS[k]-W/2,y1=segY(r)+(r?GAP/2:0)+(s0||0)*(SEG-GAP),y2=fr==null?segY(r+1)-GAP/2:segY(r)+(r?GAP/2:0)+fr*(SEG-GAP);
+    const rt=r===0&&!(s0>0)&&!flat?3.5:0;return rt?`M${x} ${y2}V${y1+rt}Q${x} ${y1} ${x+rt} ${y1}H${x+W-rt}Q${x+W} ${y1} ${x+W} ${y1+rt}V${y2}Z`:`M${x} ${y1}H${x+W}V${y2}H${x}Z`};
   const G=el('g',{class:'slice candles'},svg);
   /* holders */
   XS.forEach(x=>{el('ellipse',{cx:x,cy:BOT+8,rx:W/2+9,ry:7,class:'cplate'},G);el('rect',{x:x-W/2-5,y:BOT-2,width:W+12,height:9,rx:4,class:'ccup'},G)});
@@ -2304,15 +2306,16 @@ function drawCandles(svg,Z,sched){
   const colors=[],cells=[],stars=[];const WG=el('g',{class:'cwaxg'},G);
   for(let i=0;i<18;i++){const t=Z.w0+Math.floor(i/6)+(i%6+.5)/6;colors.push(skyCol(t));cells.push(el('path',{d:geo(i),fill:colors[i],class:'cwax'},WG));stars.push(isNight(t)?el('path',{d:geo(i),fill:'url(#nightStars)','pointer-events':'none'},WG):null)}
   /* soft side shading so it reads as a round candle, not a bar */
-  const sh=el('g',{'pointer-events':'none'},G);const shades=XS.map(x=>el('rect',{x:x-W/2,y:TOP,width:W,height:H,fill:'url(#candleShade)',class:'cshade'},sh));
+  const sh=el('g',{'pointer-events':'none'},G);const shD=(x,yt,rt)=>{const a=x-W/2,b=x+W/2;return rt?`M${a} ${BOT}V${yt+rt}Q${a} ${yt} ${a+rt} ${yt}H${b-rt}Q${b} ${yt} ${b} ${yt+rt}V${BOT}Z`:`M${a} ${BOT}V${yt}H${b}V${BOT}Z`};const shades=XS.map(x=>el('path',{d:shD(x,TOP,3.5),fill:'url(#candleShade)',class:'cshade'},sh));
   {const d=el('defs',{},svg),lg=el('linearGradient',{id:'candleShade',x1:0,x2:1,y1:0,y2:0},d);[[0,'#000',.28],[.35,'#fff',.10],[.6,'#fff',0],[1,'#000',.32]].forEach(([o,c,a])=>el('stop',{offset:o,'stop-color':c,'stop-opacity':a},lg))}
   /* :30 notch on every candle */
-  XS.forEach(x=>{el('line',{x1:x-W/2-5,y1:segY(3),x2:x-W/2+3,y2:segY(3),class:'cnotch'},G);el('line',{x1:x+W/2-3,y1:segY(3),x2:x+W/2+5,y2:segY(3),class:'cnotch'},G)});
+  const notches=XS.map(x=>el('line',{x1:x-W/2+.5,y1:segY(3),x2:x+W/2-.5,y2:segY(3),class:'cnotch'},G));
   const logOv=el('g',{class:'logov'},G),prog=el('path',{d:geo(0,.02),fill:colors[0],class:'mprog'},G);
   const curOut=el('path',{d:geo(0),fill:'none',class:'mcur'},G);
   /* wicks, flame, smoke */
   const wicks=XS.map(x=>el('line',{x1:x,y1:TOP-11,x2:x,y2:TOP,class:'cwick'},G));
   const smoke=XS.map(x=>el('path',{d:'',class:'csmoke'},G));
+  const MR=el('line',{class:'cmelt','pointer-events':'none'},G);
   const FL=el('g',{class:'cflame','pointer-events':'none'},G);
   const anim=(par,attrs)=>{const a=document.createElementNS(NS,'animateTransform');Object.entries(Object.assign({attributeName:'transform',repeatCount:'indefinite',additive:'sum'},attrs)).forEach(([k,v])=>a.setAttribute(k,v));par.appendChild(a)};
   el('ellipse',{cx:0,cy:-20,rx:17,ry:25,class:'cglow'},FL);
@@ -2338,11 +2341,11 @@ function drawCandles(svg,Z,sched){
   const mlabs=[],ML=el('g',{class:'cdlmg'},G);{const x0=XS[0]-W/2;for(let r=0;r<6;r++){const y=segY(r);el('line',{x1:x0+1,y1:y,x2:x0-6,y2:y,class:'sqtick'},ML);const t=el('text',{x:x0-9,y,'text-anchor':'end','dominant-baseline':'central',class:'sqlab cdlm'},ML);t.textContent=':'+pad(r*10);mlabs.push(t)}}
   /* hour labels */
   const labs=XS.map((x,k)=>{const t=el('text',{x,y:BOT+28,'text-anchor':'middle',class:'clab'},G);t.textContent=hLab((Z.w0+k)%24);return t});
-  const curHr=i=>{const k=Math.floor(i/6);ML.setAttribute('transform',`translate(${XS[k]-XS[0]} 0)`);mlabs.forEach((t,j)=>t.setAttribute('class','sqlab cdlm'+(j<i%6?' past':j===i%6?' cur':'')));labs.forEach((t,j)=>{t.classList.toggle('now',j===k);t.classList.toggle('past',j<k)})};
+  const curHr=i=>{const k=Math.floor(i/6);cells.forEach((c,j)=>c.classList.toggle('curcand',Math.floor(j/6)===k));ML.setAttribute('transform',`translate(${XS[k]-XS[0]} 0)`);mlabs.forEach((t,j)=>t.setAttribute('class','sqlab cdlm'+(j<i%6?' past':j===i%6?' cur':'')));labs.forEach((t,j)=>{t.classList.toggle('now',j===k);t.classList.toggle('past',j<k)})};
   const ringUpd=h=>{rUpd(h%24);const k=Math.max(0,Math.min(2,Math.floor(h-Z.w0)));wicks.forEach((w,j)=>{w.style.display=j<k?'none':'';w.classList.toggle('lit',j===k)});
     smoke.forEach((s,j)=>{if(j<k){const x=XS[j],y=BOT-6;s.setAttribute('d',`M${x} ${y}c-6 -10 6 -16 0 -26s6 -16 0 -26`);s.style.display=''}else s.style.display='none'})};
   const needle=t=>{ndR(t);const mins=Math.max(0,Math.min(179.9,(t-Z.w0)*60)),k=Math.floor(mins/60),r=Math.floor((mins%60)/10),fr=(mins%10)/10,y=segY(r)+(r?GAP/2:0)+fr*(SEG-GAP);
-    FL.setAttribute('transform',`translate(${XS[k]} ${y.toFixed(1)})`);{const mm=pad(Math.floor(mins%60));if(mwT.textContent!==mm)mwT.textContent=mm}shades.forEach((r,j)=>{if(j<k)r.style.display='none';else{r.style.display='';const yy=j===k?y:TOP;r.setAttribute('y',yy.toFixed(1));r.setAttribute('height',Math.max(0,BOT-yy).toFixed(1))}});wicks[k].setAttribute('y1',y-11);wicks[k].setAttribute('y2',y)};
+    FL.setAttribute('transform',`translate(${XS[k]} ${y.toFixed(1)})`);notches.forEach((n,j)=>n.style.display=j<k||(j===k&&y>segY(3))?'none':'');MR.setAttribute('x1',XS[k]-W/2);MR.setAttribute('x2',XS[k]+W/2);MR.setAttribute('y1',y.toFixed(2));MR.setAttribute('y2',y.toFixed(2));{const mm=pad(Math.floor(mins%60));if(mwT.textContent!==mm)mwT.textContent=mm}shades.forEach((r,j)=>{if(j<k)r.style.display='none';else{r.style.display='';const fresh=j>k||y<=TOP+.5;r.setAttribute('d',shD(XS[j],fresh?TOP:+y.toFixed(1),fresh?3.5:0))}});wicks[k].setAttribute('y1',y-11);wicks[k].setAttribute('y2',y)};
   /* neon time + date at the top */
   const TG=el('g',{class:'tgrp cdltime'},svg),T=el('g',{class:'bigtime'},TG),ty=CY-122;
   const mk=(x,anchor)=>[el('text',{x,y:ty,'text-anchor':anchor,'dominant-baseline':'central',class:'neon-tube',filter:'url(#neonGlow)'},T),el('text',{x,y:ty,'text-anchor':anchor,'dominant-baseline':'central',class:'neon-core'},T)];
@@ -2350,7 +2353,7 @@ function drawCandles(svg,Z,sched){
   el('circle',{cx:C,cy:ty-8,r:3.4,class:'tdot',filter:'url(#neonGlow)'},T);el('circle',{cx:C,cy:ty+8,r:3.4,class:'tdot',filter:'url(#neonGlow)'},T);
   el('text',{class:'tdate tday',x:C,y:ty+27,'text-anchor':'middle','dominant-baseline':'central'},TG).textContent=dateStr(new Date());
   svg.setAttribute('aria-label','3 hour candles: each hour is a candle of six 10-minute bands that burns down from the top');
-  return {kind:'slice',Z,cells,stars,colors,prog,curOut,curHr,ringUpd,needle,logOv,mk:g=>el('path',{},g),TG,ccx:C,ccy:ty+12,a,b,lastM:-1,N:18,UM:10,shape:(e,i,fr,s0)=>e.setAttribute('d',geo(i,fr,s0))};
+  return {kind:'slice',Z,cells,stars,colors,prog,curOut,curHr,ringUpd,needle,logOv,mk:g=>el('path',{},g),TG,ccx:C,ccy:ty+12,a,b,lastM:-1,N:18,UM:10,shape:(e,i,fr,s0)=>e.setAttribute('d',geo(i,fr,s0,e===prog))};
 }
 function setFace3(v){FACE3=v==='candles'?'candles':'ring';try{localStorage.setItem('face3',FACE3)}catch(e){}try{SYNC.soon()}catch(e){}zparts=null;if(zoomLevel===1){const n=new Date();zoomTick(n,n.getHours()+n.getMinutes()/60+n.getSeconds()/3600)}updateZoomUI()}
 window.addEventListener('astro:settings',()=>{let v='ring';try{v=localStorage.getItem('face3')==='candles'?'candles':'ring'}catch(e){}if(v!==FACE3)setFace3(v)});

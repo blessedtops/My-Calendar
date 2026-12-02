@@ -10,6 +10,8 @@ svg text.sqlab.cdlm{font-size:10px}svg text.sqlab.cdlm.cur{font-size:11.5px}
 .candles .clab{font-size:12px}
 .ccupl{stroke:#3a4360;stroke-width:7;stroke-linecap:round}
 .rcwick{stroke-width:2.4px}
+.cstub-wax{fill:#3b3f4b;stroke:rgba(255,255,255,.18);stroke-width:.8}.cstub-wick{stroke:#0b0b0b;stroke-width:2.6;stroke-linecap:round}.candles .cwax[fill='#2a2d36']{fill-opacity:.1!important;stroke:rgba(255,255,255,.22)!important}
+.candles .cwax[fill='#2a2d36']{fill:#c9d2e8!important;fill-opacity:.16!important;stroke:rgba(255,255,255,.45)!important;stroke-width:1px!important;stroke-dasharray:4 3!important}
 </style></head><body>
 <title>My 24-Hour Day</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -2339,6 +2341,9 @@ function drawCandles(svg,Z,sched){
   const notches=[0,1,2].map(k=>{const rr=rOf(3)-HG/2,p=cpt(k,rr,-cw2+.5),q=cpt(k,rr,cw2-.5);return el('line',{x1:p[0],y1:p[1],x2:q[0],y2:q[1],class:'cnotch'},G)});
   [0,1,2].forEach(k=>{const p=cpt(k,BASE-3,-cw2-5),q=cpt(k,BASE-3,cw2+5);el('line',{x1:p[0],y1:p[1],x2:q[0],y2:q[1],class:'ccupl'},G)});
   const wicks=[0,1,2].map(k=>{const p=cpt(k,TIP,0),q=cpt(k,TIP+9,0);return el('line',{x1:p[0],y1:p[1],x2:q[0],y2:q[1],class:'cwick'},G)});
+  /* burnt-out hours: a charred stub with a black wick and a wisp of smoke */
+  const stubs=[0,1,2].map(k=>{const g=el('g',{class:'cstub','pointer-events':'none'},G);el('path',{d:bar(k,BASE+7,BASE,0),class:'cstub-wax'},g);const p=cpt(k,BASE+7,0),q=cpt(k,BASE+13,0);el('line',{x1:p[0],y1:p[1],x2:q[0],y2:q[1],class:'cstub-wick'},g);
+    const pts=[0,1,2,3,4].map(n=>cpt(k,BASE+14+n*11,(n%2?7:-7)*(n?1:0)));el('path',{d:`M${f(pts[0])}Q${f(pts[1])} ${f(pts[2])}T${f(pts[4])}`,class:'csmoke'},g);g.style.display='none';return g});
   const logOv=el('g',{class:'logov'},G);
   const prog=el('path',{d:geo(0,.02),fill:colors[0],class:'mprog'},G);
   
@@ -2350,7 +2355,7 @@ function drawCandles(svg,Z,sched){
   const mwT=el('text',{x:0,y:-11,'text-anchor':'middle','dominant-baseline':'central',class:'cflt'},FL);
   const flameUpd=t=>{const {mins,k,pr}=posR(t),ph=phi+90,q=cpt(k,pr,0);FL.setAttribute('transform',`translate(${q[0].toFixed(1)} ${q[1].toFixed(1)}) rotate(${ph.toFixed(1)})`);mwT.setAttribute('transform',`rotate(${(-ph).toFixed(1)} 0 -11)`);const mm=pad(Math.floor(mins%60));if(mwT.textContent!==mm)mwT.textContent=mm;
     {const a=cpt(k,pr,-cw2),b=cpt(k,pr,cw2);MR.setAttribute('x1',a[0]);MR.setAttribute('y1',a[1]);MR.setAttribute('x2',b[0]);MR.setAttribute('y2',b[1])}
-    wicks.forEach((w,j)=>w.style.display=j<=k?'none':'');notches.forEach((n,j)=>n.style.display=j<k||(j===k&&pr<rOf(3)-HG/2)?'none':'');
+    wicks.forEach((w,j)=>w.style.display=j<=k?'none':'');stubs.forEach((g,j)=>g.style.display=j<k?'':'none');notches.forEach((n,j)=>n.style.display=j<k||(j===k&&pr<rOf(3)-HG/2)?'none':'');
     shades.forEach((sh,j)=>{if(j<k)sh.style.display='none';else{sh.style.display='';const fresh=j>k||pr>=TIP-.5;sh.setAttribute('d',bar(j,fresh?TIP:pr,BASE,fresh?5:0))}})};
   const hn=el('text',{class:'sechr-cur','text-anchor':'middle','dominant-baseline':'central'},G);
   const curHr=i=>{cells.forEach((c,j)=>c.classList.toggle('curcand',Math.floor(j/6)===Math.floor(i/6)));mlabs.forEach((t,j)=>t.setAttribute('class','sqlab'+(j<i%6?' past':j===i%6?' cur':'')));const k=Math.floor(i/6),q=P(RO+30,deg(Z.w0+k+.5));hn.setAttribute('x',q[0]);hn.setAttribute('y',q[1]);hn.textContent=hLab(Z.w0+k);bnd.forEach((e,j)=>{if(e)e.style.display=j===k?'none':''})};

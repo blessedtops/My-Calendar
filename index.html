@@ -1345,6 +1345,15 @@ function drawClock(svg,sched,opts){
   el('circle',{cx:C,cy:CY,r:88,fill:'#000','fill-opacity':.12},svg);
   el('circle',{cx:C,cy:CY,r:86,fill:'url(#face)'},svg);
   let hg=null,hh=null,mm=null,dateTP=null;
+  if(big&&live){/* small 24 h ring round the time, same as the other faces */
+    const R=86,deg=t=>t/24*360-90+ROT,rad=d=>d*Math.PI/180,P=(r,d)=>[C+r*Math.cos(rad(d)),CY+r*Math.sin(rad(d))];
+    const S=el('g',{class:'srcring raysring','aria-hidden':'true'},svg),segD=(k,w)=>chevD(P,R-6,w,deg(k)+.35,deg(k+1)-.35),segs=[],nums=[],stars=[];
+    for(let k=0;k<24;k++){segs.push(el('path',{d:segD(k,10),fill:skyCol(k),'fill-opacity':.85},S));stars.push(isNight(k+.5)?el('path',{d:segD(k,10),fill:'url(#nightStars)','pointer-events':'none'},S):null)}
+    const core=el('path',{class:'ringneon-core rn-soft'},S),dimC=el('path',{class:'ringdim'},S),NG=el('g',{class:'rcnums','pointer-events':'none'},S);
+    for(let k=0;k<24;k++){const q=P(R-6,deg(k+.5));const t=el('text',{x:q[0].toFixed(1),y:q[1].toFixed(1),'text-anchor':'middle','dominant-baseline':'central',class:'rcnum'},NG);t.textContent=hLab(k);nums.push(t)}
+    window._raysRing=h=>{const hn=Math.floor(h),b0=Math.floor(h/3)*3;segs.forEach((e,k)=>{const cur=k===hn,inB=k>=b0&&k<b0+3,gone=k<hn;e.style.display=gone?'none':'';nums[k].style.display=gone?'none':'';if(stars[k])stars[k].style.display=gone?'none':'';
+      e.setAttribute('d',segD(k,cur||inB?12:10));if(stars[k])stars[k].setAttribute('d',e.getAttribute('d'));e.setAttribute('fill-opacity',inB?'1':'.85');e.classList.toggle('srccur',inB&&!cur);e.classList.toggle('ringneon-tube',cur);e.classList.toggle('rn-soft',cur);nums[k].setAttribute('fill',cur?'#fff':textOn(skyCol(k)));
+      if(cur){core.setAttribute('d',segD(k,3.2));S.insertBefore(e,core);if(stars[k])S.insertBefore(stars[k],core)}});dimC.setAttribute('d',h-hn<.02?'':usedD(P,R-6,12.6,deg(hn)+.35,deg(h)))}}
   let T=null;if(big&&live){
     /* neon time: glow tube + hot core */
     T=el('g',{class:'bigtime',transform:'translate(0 -7)'},svg);
@@ -1665,6 +1674,7 @@ function tick(){
     if(big&&big.text){const tt=`${hDig(now)}:${pad(now.getMinutes())}`;big.text.textContent=tt;{const ds=dateStr(now);document.querySelectorAll('text.tday').forEach(e=>{if(e.textContent!==ds)e.textContent=ds})}if(big.hh){const a=hDig(now),b=pad(now.getMinutes());if(big.hh[0].textContent!==a){big.hh.forEach(x=>x.textContent=a);if(big.T){try{const dx=a.length<2?-big.hh[1].getComputedTextLength()/2:0;big.T.setAttribute('transform',`translate(${dx.toFixed(1)} -7)`)}catch(e){}}}big.mm.forEach(x=>{if(x.textContent!==b)x.textContent=b})}}
     minis.forEach(m=>{if(m.isToday){setHand(m.parts,h);m.parts.text.textContent=tShort(now)}});
   });
+  safe(()=>{if(window._raysRing)window._raysRing(h)});
   safe(()=>zoomTick(now,h));
   safe(()=>{const fm=document.getElementById('focusMoon');if(fm&&!fm.hidden&&fm.dataset.d!==now.toDateString())drawFocusMoon()});
 }
@@ -1832,11 +1842,11 @@ function drawSector(svg,Z,sched){
   el('circle',{cx:CX,cy:CYY,r:R,fill:'#0b0f1a','fill-opacity':.3},S);
   el('circle',{cx:CX,cy:CYY,r:R-11,fill:'none',stroke:'var(--tick-soft)','stroke-width':.6,'stroke-opacity':.4},S);
   const rayCol=k=>skyCol(k);
-  const ringSegs=[],segD=(k,w)=>chevD(P,R-4,w,deg(k)+.35,deg(k+1)-.35);for(let k=0;k<24;k++){ringSegs.push(el('path',{d:segD(k,4.5)},S))}const curCore=el('path',{class:'ringneon-core rn-soft'},S),dimC=el('path',{class:'ringdim'},S);let topG=null;
+  const ringSegs=[],segD=(k,w)=>chevD(P,R-6,w,deg(k)+.35,deg(k+1)-.35);for(let k=0;k<24;k++){ringSegs.push(el('path',{d:segD(k,10)},S))}const curCore=el('path',{class:'ringneon-core rn-soft'},S),dimC=el('path',{class:'ringdim'},S);let topG=null;const rNum=[];{const NG=el('g',{class:'rcnums','pointer-events':'none'},svg);for(let k=0;k<24;k++){const q=P(R-6,deg(k+.5));const t=el('text',{x:q[0].toFixed(1),y:q[1].toFixed(1),'text-anchor':'middle','dominant-baseline':'central',class:'rcnum'},NG);t.textContent=hLab(k);rNum.push(t)}}
   const mk3=[],nm3=[],sk3=[],bigSky=[];for(let k=0;k<24;k+=3){mk3[k]=el('line',{x1:P(R-11,deg(k))[0],y1:P(R-11,deg(k))[1],x2:P(R+(k%6?4:7),deg(k))[0],y2:P(R+(k%6?4:7),deg(k))[1],class:'hr3mark'+(k%6?'':' hr6')},S);const [tx,ty]=P(R+(k%6?11:14),deg(k));nm3[k]=el('text',{x:tx,y:ty,class:'hr3num','font-size':7.5},S);if(k%6===0){const [ix,iy]=P(R+25,deg(k));sk3[k]=skyIcon(S,k,ix,iy,11)}nm3[k].textContent=hLab(k)}
   const F3=frieze(svg,P,deg,Z.w0,Z.w0+3,RO+3,RO+13);
   const ringUpd=hn=>{friezeUpd(F3,hn);[mk3,nm3].forEach(A=>A.forEach((e,k)=>e&&e.classList.toggle('past',k>0&&k+3<=Math.floor(hn))));sk3.forEach((e,k)=>e&&e.classList.toggle('past',k>0&&k+1<=Math.floor(hn)));bigSky.forEach(([k,e])=>e&&e.classList.toggle('past',k>0&&k+1<=Math.floor(hn)));[nm3,sk3].forEach(A=>A.forEach((e,k)=>{if(e)e.style.display=(k===Z.w0||k===(Z.w0+3)%24)?'none':''}));ringSegs.forEach((e,k)=>{const inBlk=k>=Z.w0&&k<Z.w0+3,past=k<Math.floor(hn)&&!inBlk,pastIn=inBlk&&k<Math.floor(hn);
-    e.setAttribute('fill',pastIn?'#3a3f4c':rayCol(k));e.setAttribute('fill-opacity',pastIn?'.82':inBlk?'1':'.85');e.style.display=past?'none':'';e.setAttribute('d',segD(k,inBlk?7.5:4.5));const isCur=k===Math.floor(hn);e.classList.toggle('srccur',inBlk&&!isCur&&!pastIn);e.classList.toggle('ringneon-tube',isCur);e.classList.toggle('rn-soft',isCur);if(isCur){e.setAttribute('d',segD(k,8));curCore.setAttribute('d',segD(k,2.6));if(topG){topG.appendChild(e);topG.appendChild(curCore);topG.appendChild(dimC)}}})};
+    e.setAttribute('fill',pastIn?'#3a3f4c':rayCol(k));e.setAttribute('fill-opacity',pastIn?'.82':inBlk?'1':'.85');e.style.display=past?'none':'';e.setAttribute('d',segD(k,inBlk?12:10));rNum[k].style.display=past||pastIn?'none':'';rNum[k].setAttribute('fill',k===Math.floor(hn)?'#fff':textOn(rayCol(k)));const isCur=k===Math.floor(hn);e.classList.toggle('srccur',inBlk&&!isCur&&!pastIn);e.classList.toggle('ringneon-tube',isCur);e.classList.toggle('rn-soft',isCur);if(isCur){e.setAttribute('d',segD(k,12));curCore.setAttribute('d',segD(k,3.2));if(topG){topG.appendChild(e);topG.appendChild(curCore);topG.appendChild(dimC)}}})};
   /* sector body: 3 hour columns (angle) x 6 ten-minute rows (:00 at the rim, emptying inward) */
   const G=el('g',{class:'slice'},svg);
   el('path',{d:ann(R+3,RO,a1,a2),fill:'#0b0f1a','fill-opacity':.55,stroke:'#ffd34d','stroke-opacity':.75,'stroke-width':1.6,'stroke-linejoin':'round',class:'slbody'},G);
@@ -1860,7 +1870,7 @@ function drawSector(svg,Z,sched){
   const a=mk(CX-9,'end'),b=mk(CX+9,'start');b.forEach(x=>x.classList.add('neon-min'));a.forEach(x=>x.classList.add('neon-hr3'));
   el('circle',{cx:CX,cy:ty-9,r:3.8,class:'tdot',filter:'url(#neonGlow)'},T);el('circle',{cx:CX,cy:ty+9,r:3.8,class:'tdot',filter:'url(#neonGlow)'},T);
   const dn=new Date();el('text',{class:'tdate tday',x:CX,y:CYY+36,'text-anchor':'middle','dominant-baseline':'central'},TG).textContent=dateStr(dn);
-  topG=el('g',{'aria-hidden':'true'},svg);const needle=miniNeedle(el('g',{'aria-hidden':'true'},svg),(r,t)=>P(r,deg(t)),R-9,R+1,0),dimUpd=t=>{const hr=Math.floor(t);dimC.setAttribute('d',t-hr<.02?'':usedD(P,R-4,8.2,deg(hr)+.35,deg(t)))};
+  topG=el('g',{'aria-hidden':'true'},svg);const needle=miniNeedle(el('g',{'aria-hidden':'true'},svg),(r,t)=>P(r,deg(t)),R-13.5,R+1.5,0),dimUpd=t=>{const hr=Math.floor(t);dimC.setAttribute('d',t-hr<.02?'':usedD(P,R-6,12.6,deg(hr)+.35,deg(t)))};
   /* crystal over the little clock face in the middle */
   {const gd=el('defs',{},svg),cp=el('clipPath',{id:'gclip3'},gd),Rg=R+4;el('circle',{cx:CX,cy:CYY,r:Rg},cp);const FG=el('g',{class:'glass','pointer-events':'none','aria-hidden':'true'},svg);
     el('circle',{cx:CX,cy:CYY,r:Rg,fill:'url(#glassEdge)'},FG);const hi=el('g',{'clip-path':'url(#gclip3)'},FG);el('ellipse',{cx:CX-12,cy:CYY-Rg*.62,rx:Rg*.92,ry:Rg*.5,fill:'url(#glassHi)',transform:`rotate(-14 ${CX} ${CYY})`},hi);
@@ -2284,9 +2294,9 @@ function drawCells24(svg,Z,sched){
     if(k%6===0){const [ix,iy]=P(192,deg(k));sky[k]=skyIcon(G,k,ix,iy,15,'onrim')}}
   /* centre indicator, same as 3 h: the 24 ray-coloured hour segments, current hour in neon, past hours gone */
   const S=el('g',{class:'srcring','aria-hidden':'true'},svg);el('circle',{cx:CX,cy:CYY,r:R,fill:'#0b0f1a','fill-opacity':.3},S);el('circle',{cx:CX,cy:CYY,r:R-11,fill:'none',stroke:'var(--tick-soft)','stroke-width':.6,'stroke-opacity':.4},S);
-  const rayCol=k=>skyCol(k),segD=(k,w)=>chevD(P,R-4,w,deg(k)+.35,deg(k+1)-.35),segs=[];for(let k=0;k<24;k++)segs.push(el('path',{d:segD(k,4.5),fill:rayCol(k),'fill-opacity':.85},S));
-  const curCore=el('path',{class:'ringneon-core rn-soft'},S),dimC=el('path',{class:'ringdim'},S);
-  const segUpd=h=>{const hn=Math.floor(h),b0=Math.floor(h/3)*3;segs.forEach((e,k)=>{const cur=k===hn,inB=k>=b0&&k<b0+3;e.style.display=k<hn?'none':'';e.setAttribute('d',segD(k,cur?8:inB?7.5:4.5));e.setAttribute('fill-opacity',inB?'1':'.85');e.classList.toggle('srccur',inB&&!cur);e.classList.toggle('ringneon-tube',cur);e.classList.toggle('rn-soft',cur);if(cur){curCore.setAttribute('d',segD(k,2.6));S.appendChild(e);S.appendChild(curCore);S.appendChild(dimC)}})};
+  const rayCol=k=>skyCol(k),segD=(k,w)=>chevD(P,R-6,w,deg(k)+.35,deg(k+1)-.35),segs=[];for(let k=0;k<24;k++)segs.push(el('path',{d:segD(k,10),fill:rayCol(k),'fill-opacity':.85},S));
+  const curCore=el('path',{class:'ringneon-core rn-soft'},S),dimC=el('path',{class:'ringdim'},S);const rNum=[];{const NG=el('g',{class:'rcnums','pointer-events':'none'},svg);for(let k=0;k<24;k++){const q=P(R-6,deg(k+.5));const t=el('text',{x:q[0].toFixed(1),y:q[1].toFixed(1),'text-anchor':'middle','dominant-baseline':'central',class:'rcnum'},NG);t.textContent=hLab(k);rNum.push(t)}}
+  const segUpd=h=>{const hn=Math.floor(h),b0=Math.floor(h/3)*3;segs.forEach((e,k)=>{const cur=k===hn,inB=k>=b0&&k<b0+3;e.style.display=k<hn?'none':'';rNum[k].style.display=k<hn?'none':'';rNum[k].setAttribute('fill',cur?'#fff':textOn(rayCol(k)));e.setAttribute('d',segD(k,cur||inB?12:10));e.setAttribute('fill-opacity',inB?'1':'.85');e.classList.toggle('srccur',inB&&!cur);e.classList.toggle('ringneon-tube',cur);e.classList.toggle('rn-soft',cur);if(cur){curCore.setAttribute('d',segD(k,3.2));S.appendChild(e);S.appendChild(curCore);S.appendChild(dimC)}})};
   const F24=frieze(svg,P,deg,0,24,RO+2,RO+10);
   const ringUpd=h=>{friezeUpd(F24,h);segUpd(h);const hn=Math.floor(h),b0=Math.floor(h/3)*3;nums.forEach((t,k)=>{if(!t)return;t.style.display=k===hn?'none':'';t.classList.toggle('c24blk',k===b0||k===(b0+3)%24);t.classList.toggle('past',k>0&&k<=hn&&k!==b0)});majL.forEach(([k,l])=>l.classList.toggle('tickglow',k>h));sky.forEach((e,k)=>e&&e.classList.toggle('past',k>0&&k+1<=hn))};
   /* neon time + date in the middle */
@@ -2295,7 +2305,7 @@ function drawCells24(svg,Z,sched){
   const a=mk(CX-9,'end'),b=mk(CX+9,'start');b.forEach(x=>x.classList.add('neon-min'));a.forEach(x=>x.classList.add('neon-hr3'));
   el('circle',{cx:CX,cy:ty-9,r:3.8,class:'tdot',filter:'url(#neonGlow)'},T);el('circle',{cx:CX,cy:ty+9,r:3.8,class:'tdot',filter:'url(#neonGlow)'},T);
   el('text',{class:'tdate tday',x:CX,y:CYY+38,'text-anchor':'middle','dominant-baseline':'central'},TG).textContent=dateStr(new Date());
-  const ndB=miniNeedle(el('g',{'aria-hidden':'true'},svg),(r,t)=>P(r,deg(t)),R-9,R+1,0),needle=t=>ndB(t),dimUpd=t=>{const hr=Math.floor(t);dimC.setAttribute('d',t-hr<.02?'':usedD(P,R-4,8.2,deg(hr)+.35,deg(t)))};
+  const ndB=miniNeedle(el('g',{'aria-hidden':'true'},svg),(r,t)=>P(r,deg(t)),R-13.5,R+1.5,0),needle=t=>ndB(t),dimUpd=t=>{const hr=Math.floor(t);dimC.setAttribute('d',t-hr<.02?'':usedD(P,R-6,12.6,deg(hr)+.35,deg(t)))};
   svg.setAttribute('aria-label','24 hour cells: each hour is a column of six 10-minute cells that empty from the outside in');
   {const gd=el('defs',{},svg),cp=el('clipPath',{id:'gclipc'},gd);el('circle',{cx:CX,cy:CYY,r:196},cp);const GL=el('g',{class:'glass','pointer-events':'none','aria-hidden':'true'},svg);
     el('circle',{cx:CX,cy:CYY,r:197,fill:'url(#glassEdge)'},GL);const hi=el('g',{'clip-path':'url(#gclipc)'},GL);el('ellipse',{cx:CX-24,cy:CYY-118,rx:178,ry:96,fill:'url(#glassHi)',transform:`rotate(-14 ${CX} ${CYY})`},hi);

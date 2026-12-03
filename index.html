@@ -2243,7 +2243,7 @@ function zoomTick(now,h){
         P.cells.forEach((c,i)=>{const cs=loggedAll(now,P.Z.w0*60+i*P.UM+Math.floor(P.UM/2)),k=cs.length;P.logC[i]=cs[0]||null;if(!k)return;
           cs.forEach((col,j)=>{const e=P.mk(P.logOv);P.shape(e,i,(j+1)/k,j/k);e.setAttribute('fill',col);e.setAttribute('fill-opacity',i<m?'.62':'.95')})});
         if(P.logC[m])P.prog.setAttribute('fill',P.logC[m])}if(P.nums)P.nums.forEach((t,i)=>{t.setAttribute('fill',i<m?'var(--muted)':i===m?'#ffffff':textOn(P.colors[i]));t.setAttribute('fill-opacity',i<m?'.55':'1');t.classList.toggle('mnow',i===m)});P.prog.setAttribute('fill',P.colors[m])}
-    P.shape(P.prog,m,1,Math.min(.985,fr));if(P.needle)P.needle(h%24);if(P.dimUpd)P.dimUpd(h%24);if(P.logUpd)P.logUpd(m,fr);
+    P.shape(P.prog,m,1,Math.min(.985,fr));if(P.curLive)P.shape(P.curOut,m,1,Math.min(.985,fr));if(P.needle)P.needle(h%24);if(P.dimUpd)P.dimUpd(h%24);if(P.logUpd)P.logUpd(m,fr);
     const A=hDig(now),B=pad(now.getMinutes());P.a.forEach(e=>{if(e.textContent!==A)e.textContent=A});P.b.forEach(e=>{if(e.textContent!==B)e.textContent=B});if(P.TG&&P.lastTxt!==A+B+CLK12){try{placeAmPm()}catch(e){}try{const bb=P.TG.getBBox();if(bb.width>0){P.lastTxt=A+B+CLK12;P.TG.setAttribute('transform',`translate(${(P.ccx-(bb.x+bb.width/2)).toFixed(1)} ${(P.ccy-(bb.y+bb.height/2)).toFixed(1)})`)}}catch(e){}}
     const left=Math.max(0,Math.round((Z.w0+Z.span-h)*3600)),fe=document.getElementById('focusLeftV');if(fe)fe.textContent=Z.level===2?`${pad(Math.floor(left/60))}:${pad(left%60)}`:`${pad(Math.floor(left/3600))}:${pad(Math.floor(left%3600/60))}:${pad(left%60)}`;
     return}
@@ -2367,7 +2367,7 @@ function drawCandles24(svg,Z,sched){
   {const gd=el('defs',{},svg),cp=el('clipPath',{id:'gclipc'},gd);el('circle',{cx:CX,cy:CYY,r:196},cp);const GL=el('g',{class:'glass','pointer-events':'none','aria-hidden':'true'},svg);
     el('circle',{cx:CX,cy:CYY,r:197,fill:'url(#glassEdge)'},GL);const hi=el('g',{'clip-path':'url(#gclipc)'},GL);el('ellipse',{cx:CX-24,cy:CYY-118,rx:178,ry:96,fill:'url(#glassHi)',transform:`rotate(-14 ${CX} ${CYY})`},hi);
     el('circle',{cx:CX,cy:CYY,r:195.5,fill:'none',stroke:'#fff','stroke-opacity':.16,'stroke-width':1.2},GL)}
-  return {kind:'slice',Z,cells,stars,colors,prog,curOut,curHr,ringUpd,needle,dimUpd,logOv,mk:g=>el('path',{},g),TG,ccx:CX,ccy:CYY,a,b,lastM:-1,N:144,UM:10,shape:(e,i,fr,s0)=>e.setAttribute('d',geo(i,fr,s0,e===prog))};
+  return {curLive:1,kind:'slice',Z,cells,stars,colors,prog,curOut,curHr,ringUpd,needle,dimUpd,logOv,mk:g=>el('path',{},g),TG,ccx:CX,ccy:CYY,a,b,lastM:-1,N:144,UM:10,shape:(e,i,fr,s0)=>e.setAttribute('d',geo(i,fr,s0,e===prog))};
 }
 /* 3 h "candles" face: each hour is a candle of six 10-minute wax bands that burns down from the top */
 var FACE3=(()=>{try{return localStorage.getItem('face3')==='candles'?'candles':'ring'}catch(e){return 'ring'}})();
@@ -2446,7 +2446,7 @@ function drawCandles(svg,Z,sched){
   {const gd=el('defs',{},svg),cp=el('clipPath',{id:'gclip3'},gd),Rg=R+4;el('circle',{cx:CX,cy:CYY,r:Rg},cp);const FG=el('g',{class:'glass','pointer-events':'none','aria-hidden':'true'},svg);
     el('circle',{cx:CX,cy:CYY,r:Rg,fill:'url(#glassEdge)'},FG);const hi=el('g',{'clip-path':'url(#gclip3)'},FG);el('ellipse',{cx:CX-12,cy:CYY-Rg*.62,rx:Rg*.92,ry:Rg*.5,fill:'url(#glassHi)',transform:`rotate(-14 ${CX} ${CYY})`},hi);
     el('circle',{cx:CX,cy:CYY,r:Rg-.5,fill:'none',stroke:'#fff','stroke-opacity':.2,'stroke-width':1.1},FG)}
-  return {kind:'slice',Z,cells,stars,colors,prog,curOut,curHr,ringUpd,needle,dimUpd,logOv,mk:g=>el('path',{},g),TG,ccx:CX,ccy:CYY,a,b,lastM:-1,N:18,UM:10,shape:(e,i,fr,s0)=>e.setAttribute('d',geo(i,fr,s0,e===prog))};
+  return {curLive:1,kind:'slice',Z,cells,stars,colors,prog,curOut,curHr,ringUpd,needle,dimUpd,logOv,mk:g=>el('path',{},g),TG,ccx:CX,ccy:CYY,a,b,lastM:-1,N:18,UM:10,shape:(e,i,fr,s0)=>e.setAttribute('d',geo(i,fr,s0,e===prog))};
 }
 function setFace3(v){FACE3=v==='candles'?'candles':'ring';try{localStorage.setItem('face3',FACE3)}catch(e){}try{SYNC.soon()}catch(e){}zparts=null;if(zoomLevel===1){const n=new Date();zoomTick(n,n.getHours()+n.getMinutes()/60+n.getSeconds()/3600)}updateZoomUI()}
 window.addEventListener('astro:settings',()=>{let v='ring';try{v=localStorage.getItem('face3')==='candles'?'candles':'ring'}catch(e){}if(v!==FACE3)setFace3(v)});

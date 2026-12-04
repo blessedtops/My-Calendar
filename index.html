@@ -38,7 +38,7 @@ html.zday .weekhead,html.zday .weeks,html.zday .dots,html.zday .weeknav,html.zda
 .cwk-s{font:600 13px/1.3 system-ui,sans-serif;color:#aab2cc}
 .cwk-pb{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:9px 0 10px 30px}
 .cwk-pb i{height:6px;border-radius:3px;background:linear-gradient(90deg,#6b7590 var(--f),rgba(255,255,255,.12) var(--f))}
-.cwk-pb i.on{background:linear-gradient(90deg,#ff4d5e var(--f),rgba(255,255,255,.18) var(--f));box-shadow:0 0 0 1px rgba(255,77,94,.5)}
+.cwk-pb i.on{background:linear-gradient(90deg,#4ee38a var(--f),rgba(255,255,255,.18) var(--f));box-shadow:0 0 0 1px rgba(78,227,138,.5)}
 .cwk-g{display:grid;grid-template-columns:26px repeat(7,minmax(0,1fr));gap:4px}
 .cwk-ax{display:flex;flex-direction:column}
 .cwk-axh{height:34px;flex:none}.cwk-ax .cwk-axh:last-child{height:18px}
@@ -1613,8 +1613,8 @@ function drawWeekRoad(box){const NS2='http://www.w3.org/2000/svg',now=new Date()
   /* day stops: a little 24h dial for each day on the road */
   for(let i=0;i<7;i++){const d=new Date(s0);d.setDate(s0.getDate()+i);const k=dayKey(d),isT=i===wd,past=i<wd,[cx,cy]=P(R,dA(i+.5)),r1=isT?30:23,r0=r1-(isT?7.5:6.5),ma=m=>m/1440*360-90+ROT;
     const g=el('g',{class:'wr-day'+(isT?' today':past?' past':' fut'),tabindex:0,role:'button','aria-label':'Open '+d.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'})+' in My Day'},svg);
-    if(isT)el('circle',{cx,cy,r:r1+5,fill:'var(--glow)','fill-opacity':.35,filter:'url(#wrGlow)'},g);
-    el('circle',{cx,cy,r:r1+2,fill:'#10131c',stroke:isT?'var(--glow)':'rgba(255,255,255,.28)','stroke-width':isT?2.2:1},g);
+    if(isT)el('circle',{cx,cy,r:r1+5,fill:'#4ee38a','fill-opacity':.3,filter:'url(#wrGlow)'},g);
+    el('circle',{cx,cy,r:r1+2,fill:'#10131c',stroke:isT?'#4ee38a':'rgba(255,255,255,.28)','stroke-width':isT?2.2:1},g);
     if(!past)for(let h=0;h<24;h++)el('path',{d:sect(cx,cy,r0,r1,ma(h*60)+.6,ma(h*60+60)-.6),fill:skyCol(h+.5),'fill-opacity':.55},g);
     const gone=past?1440:isT?nm:0;if(past)el('circle',{cx,cy,r:(r0+r1)/2,fill:'none',stroke:'#3a3f4b','stroke-width':r1-r0},g);else if(gone>1)el('path',{d:sect(cx,cy,r0-.2,r1+.2,ma(0),ma(gone)),fill:'#3a3f4b'},g);
     if(isT){const [nx,ny]=[cx+(r1+1)*Math.cos(rad(ma(nm))),cy+(r1+1)*Math.sin(rad(ma(nm)))];el('line',{x1:cx,y1:cy,x2:nx,y2:ny,stroke:'#ff4d5e','stroke-width':1.8,'stroke-linecap':'round'},g);el('circle',{cx:nx,cy:ny,r:2.6,fill:'#ff4d5e'},g)}

@@ -89,7 +89,7 @@ html.zday .weekhead,html.zday .weeks,html.zday .dots,html.zday .weeknav,html.zda
 .focusmoon.fwk:not(.wroadbox) .fwswap{right:-10px;top:-12px}
 @media (max-width:560px){.focusmoon.fwk.wroadbox{width:122px;right:auto}.focusmoon.wroadbox .fwswap{width:26px;height:26px;font-size:12px;right:-14px;top:-6px}}
 .wr-hd{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);margin-bottom:4px;white-space:nowrap;padding:5px 12px;border-radius:999px;background:rgba(14,17,30,.82);border:1px solid rgba(255,255,255,.14);font:800 12.5px/1 Manrope,system-ui,sans-serif;color:#efe6ff}
-.wr-wk{font-size:19px!important;letter-spacing:-.01em}.wr-of{font:700 10px 'JetBrains Mono',monospace;fill:#3a4152;stroke:rgba(255,255,255,.5);stroke-width:1.4px}.wr-sub{font:800 11.5px Manrope,system-ui,sans-serif!important;fill:#0d6b38!important;stroke:rgba(255,255,255,.6)!important}
+.wr-wk{font-size:17px!important;letter-spacing:-.01em}.wr-of{font:700 10px 'JetBrains Mono',monospace;fill:#3a4152;stroke:rgba(255,255,255,.5);stroke-width:1.4px}.wr-sub{font:800 14px Manrope,system-ui,sans-serif!important;fill:#0d6b38!important;stroke:rgba(255,255,255,.6)!important}
 .cwk-hd.mstat{display:flex;align-items:flex-end;gap:16px;padding-right:22px}
 .cwk-st{display:flex;align-items:baseline;gap:3px}
 .cwk-st .l{font:800 9.5px/1 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:#8a93ad;margin-right:3px}
@@ -1637,8 +1637,8 @@ function drawWeekRoad(box){const NS2='http://www.w3.org/2000/svg',now=new Date()
   /* you are here: a glowing car on the road */
 
   /* moon hub: week number and day */
-  const t1=el('text',{x:C0,y:C0-13,'text-anchor':'middle','dominant-baseline':'central',class:'wr-wk'},svg);t1.textContent='Week '+weekOfYear(t0);{const t3=el('text',{x:C0,y:C0+6,'text-anchor':'middle','dominant-baseline':'central',class:'wr-of'},svg);t3.textContent='of '+weekOfYear(new Date(t0.getFullYear(),11,31))}
-  const t2=el('text',{x:C0,y:C0+21,'text-anchor':'middle','dominant-baseline':'central',class:'wr-sub'},svg);t2.textContent='Day '+(wd+1)+' of 7';
+  const t1=el('text',{x:C0,y:C0-9,'text-anchor':'middle','dominant-baseline':'central',class:'wr-wk'},svg);t1.textContent='Week '+weekOfYear(t0)+'/'+weekOfYear(new Date(t0.getFullYear(),11,31));
+  const t2=el('text',{x:C0,y:C0+13,'text-anchor':'middle','dominant-baseline':'central',class:'wr-sub'},svg);t2.textContent='Day '+(wd+1)+'/7';
   const hit=el('circle',{cx:C0,cy:C0,r:52,fill:'transparent',style:'cursor:pointer','aria-label':'Open the calendar',role:'button'},svg);hit.addEventListener('click',()=>{try{openCalView()}catch(e){}})}
 function openCalView(){const root=document.documentElement,now=new Date();CALM=CALM||{y:now.getFullYear(),m:now.getMonth(),mode:'month'};
   if(!root.classList.contains('focus')){const fb=document.querySelector('.fsbtn');if(fb)fb.click()}

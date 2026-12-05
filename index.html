@@ -1668,7 +1668,7 @@ function drawWeekRoad(box){const NS2='http://www.w3.org/2000/svg',now=new Date()
   box.innerHTML='';const moon=document.createElement('div');moon.className='wroad-moon';box.appendChild(moon);
   const svg=document.createElementNS(NS2,'svg');svg.setAttribute('viewBox','0 0 300 300');svg.setAttribute('class','wroad');svg.setAttribute('role','img');svg.setAttribute('aria-label','This week as a road: day '+(wd+1)+' of 7');box.appendChild(svg);
   const C0=150,R=104,rad=a=>a*Math.PI/180,P=(r,a)=>[C0+r*Math.cos(rad(a)),C0+r*Math.sin(rad(a))],f=q=>q[0].toFixed(2)+' '+q[1].toFixed(2),
-    dA=x=>-90+(x-.5)*360/7,arc=(r,a0,a1)=>{const lg=((a1-a0)%360+360)%360>180?1:0;return `M${f(P(r,a0))}A${r} ${r} 0 ${lg} 1 ${f(P(r,a1))}`},
+    dA=x=>-90+x*360/7,arc=(r,a0,a1)=>{const lg=((a1-a0)%360+360)%360>180?1:0;return `M${f(P(r,a0))}A${r} ${r} 0 ${lg} 1 ${f(P(r,a1))}`},
     sect=(cx,cy,r0,r1,a0,a1)=>{if(a1-a0<.3)return '';const Q=(r,a)=>(cx+r*Math.cos(rad(a))).toFixed(2)+' '+(cy+r*Math.sin(rad(a))).toFixed(2),lg=a1-a0>180?1:0;return `M${Q(r1,a0)}A${r1} ${r1} 0 ${lg} 1 ${Q(r1,a1)}L${Q(r0,a1)}A${r0} ${r0} 0 ${lg} 0 ${Q(r0,a0)}Z`};
   const df=el('defs',{},svg),gl=el('filter',{id:'wrGlow',x:'-50%',y:'-50%',width:'200%',height:'200%'},df);el('feGaussianBlur',{stdDeviation:3.2,result:'b'},gl);const mg=el('feMerge',{},gl);el('feMergeNode',{in:'b'},mg);el('feMergeNode',{in:'SourceGraphic'},mg);
   /* road: asphalt ring, kerbs, dashed centre line, travelled part in gold */
@@ -1681,7 +1681,7 @@ function drawWeekRoad(box){const NS2='http://www.w3.org/2000/svg',now=new Date()
   /* start line: checkered strip where the week begins */
   {const g=el('g',{transform:`rotate(${aS+90} ${C0} ${C0})`},svg);for(let k=0;k<6;k++)for(let j=0;j<2;j++)el('rect',{x:C0-2.6+j*2.6,y:C0-R-9.5+k*3.17,width:2.6,height:3.17,fill:(k+j)%2?'#fff':'#141824','fill-opacity':.9},g)}
   /* day stops: a little 24h dial for each day on the road */
-  for(let i=0;i<7;i++){const d=new Date(s0);d.setDate(s0.getDate()+i);const k=dayKey(d),isT=i===wd,past=i<wd,[cx,cy]=P(R,dA(i+.5)),r1=isT?30:23,r0=r1-(isT?7.5:6.5),ma=m=>m/1440*360-90+ROT;
+  for(let i=0;i<7;i++){const d=new Date(s0);d.setDate(s0.getDate()+i);const k=dayKey(d),isT=i===wd,past=i<wd,[cx,cy]=P(R,dA(i)),r1=isT?30:23,r0=r1-(isT?7.5:6.5),ma=m=>m/1440*360-90+ROT;
     const g=el('g',{class:'wr-day'+(isT?' today':past?' past':' fut'),tabindex:0,role:'button','aria-label':'Open '+d.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'})+' in My Day'},svg);
     if(isT)el('circle',{cx,cy,r:r1+5,fill:'#4ee38a','fill-opacity':.3,filter:'url(#wrGlow)'},g);
     el('circle',{cx,cy,r:r1+2,fill:'#10131c',stroke:isT?'#4ee38a':'rgba(255,255,255,.28)','stroke-width':isT?2.2:1},g);

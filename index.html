@@ -2078,7 +2078,7 @@ function drawSector(svg,Z,sched){
   el('path',{d:ray,fill:'url(#secRay)',class:'slray'},svg);
   /* source ring: the main clock's 24 ray colors, past hours greyed, current 3 hours highlighted */
   const S=el('g',{class:'srcring','aria-hidden':'true'},svg);
-  el('circle',{cx:CX,cy:CYY,r:R,fill:'#0b0f1a','fill-opacity':.3},S);
+  el('circle',{cx:CX,cy:CYY,r:R,fill:'#0b0f1a','fill-opacity':.3},S);skyCentre(S,CX,CYY,R-13);
   el('circle',{cx:CX,cy:CYY,r:R-11,fill:'none',stroke:'var(--tick-soft)','stroke-width':.6,'stroke-opacity':.4},S);
   const rayCol=k=>skyCol(k);
   const ringSegs=[],segD=(k,w)=>chevD(P,R-6,w,deg(k)+.35,deg(k+1)-.35);for(let k=0;k<24;k++){ringSegs.push(el('path',{d:segD(k,10)},S))}const curCore=el('path',{class:'ringneon-core rn-soft'},S),dimC=el('path',{class:'ringdim'},S);let topG=null;const rNum=[];{const NG=el('g',{class:'rcnums','pointer-events':'none'},svg);for(let k=0;k<24;k++){const q=P(R-6,deg(k+.5));const t=el('text',{x:q[0].toFixed(1),y:q[1].toFixed(1),'text-anchor':'middle','dominant-baseline':'central',class:'rcnum'},NG);t.textContent=hLab(k);rNum.push(t)}}
@@ -2727,7 +2727,7 @@ function drawCandles(svg,Z,sched){
   const ray=`M${f(P(RO,phi-8))}Q${f(P(RO+RAY*.55,phi-3))} ${f(P(RO+RAY,phi+2))}Q${f(P(RO+RAY*.5,phi+4.5))} ${f(P(RO,phi+8))}Z`;
   /* source ring: the main clock's 24 ray colors, past hours greyed, current 3 hours highlighted */
   const S=el('g',{class:'srcring','aria-hidden':'true'},svg);
-  el('circle',{cx:CX,cy:CYY,r:R,fill:'#0b0f1a','fill-opacity':.3},S);
+  el('circle',{cx:CX,cy:CYY,r:R,fill:'#0b0f1a','fill-opacity':.3},S);skyCentre(S,CX,CYY,R-13);
   el('circle',{cx:CX,cy:CYY,r:R-11,fill:'none',stroke:'var(--tick-soft)','stroke-width':.6,'stroke-opacity':.4},S);
   const rayCol=k=>skyCol(k);
   const ringSegs=[],rWick=[],rStar=[],segD=(k,w,from)=>chevD(P,R-6,w,from==null?deg(k)+2.8:from,deg(k+1)-.5);for(let k=0;k<24;k++){ringSegs.push(el('path',{d:segD(k,10),class:'rcand'},S));rStar.push(isNight(k+.5)?el('path',{d:segD(k,10),fill:'url(#nightStars)','pointer-events':'none'},S):null);const p=P(R-6,deg(k)+.7),q=P(R-6,deg(k)+2.6);rWick.push(el('line',{x1:p[0],y1:p[1],x2:q[0],y2:q[1],class:'rcwick'},S))}const curCore=el('path',{class:'ringneon-core rn-soft'},S),dimC=el('path',{class:'ringdim'},S);let topG=null;const rNum=[];{const NG=el('g',{class:'rcnums','pointer-events':'none'},svg);for(let k=0;k<24;k++){const q=P(R-6,deg(k+.58));const t=el('text',{x:q[0].toFixed(1),y:q[1].toFixed(1),'text-anchor':'middle','dominant-baseline':'central',class:'rcnum'},NG);t.textContent=hLab(k);t.setAttribute('fill',textOn(skyCol(k)));rNum.push(t)}}

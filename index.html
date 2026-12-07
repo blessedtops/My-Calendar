@@ -2668,7 +2668,7 @@ const SECT_NAMES=['Late night','Pre-dawn','Early morning','Late morning','Early 
 var SECT_UPD={};
 function sectLabels(svg,key,P,deg,r){svg.style.overflow='visible';const NS2='http://www.w3.org/2000/svg',G=el('g',{class:'sectlabs','aria-hidden':'true','pointer-events':'none'},svg),D=el('defs',{},G),labs=[];
   const fq=q=>q[0].toFixed(2)+' '+q[1].toFixed(2);
-  for(let s=0;s<8;s++){const a0=deg(s*3)+3,a1=deg(s*3+3)-3,mid=((deg(s*3+1.5)%360)+360)%360,bottom=mid>0&&mid<180,id=`sl_${key}_${s}`;
+  for(let s=0;s<8;s++){const a0=deg(s*3)-18,a1=deg(s*3+3)+18,mid=((deg(s*3+1.5)%360)+360)%360,bottom=mid>0&&mid<180,id=`sl_${key}_${s}`;
     const d=bottom?`M${fq(P(r,a1))}A${r} ${r} 0 0 0 ${fq(P(r,a0))}`:`M${fq(P(r,a0))}A${r} ${r} 0 0 1 ${fq(P(r,a1))}`;el('path',{id,d,fill:'none'},D);
     const t=el('text',{class:'sectlab','dominant-baseline':'central'},G),tp=document.createElementNS(NS2,'textPath');tp.setAttribute('href','#'+id);tp.setAttribute('startOffset','50%');tp.setAttribute('text-anchor','middle');tp.textContent=SECT_NAMES[s];t.appendChild(tp);t.style.setProperty('--sc',skyLite(s*3+1.5));labs.push(t)}
   const ctr=el('text',{class:'sectnow','text-anchor':'middle','dominant-baseline':'central'},svg);
@@ -2676,7 +2676,8 @@ function sectLabels(svg,key,P,deg,r){svg.style.overflow='visible';const NS2='htt
     const dt=svg.querySelector('.tday');if(dt){try{const bb=dt.getBBox();if(bb.height){let y=bb.y+bb.height+8;const g=dt.closest('g[transform]');const m=g&&g.getAttribute('transform').match(/translate\(\s*(-?[\d.]+)[ ,]+(-?[\d.]+)/);if(m)y+=+m[2];ctr.setAttribute('x',C);ctr.setAttribute('y',y.toFixed(1))}}catch(e){}}};SECT_UPD[key]=upd;try{const n=new Date();upd(n.getHours()+n.getMinutes()/60)}catch(e){}return upd}
 function sectLabels3(svg,key,P,deg,rs,rb,w0){svg.style.overflow='visible';const NS2='http://www.w3.org/2000/svg',G=el('g',{class:'sectlabs s3','aria-hidden':'true','pointer-events':'none'},svg),D=el('defs',{},G),labs=[],cs0=Math.floor(w0/3)%8;
   const fq=q=>q[0].toFixed(2)+' '+q[1].toFixed(2);
-  for(let s=0;s<8;s++){const cur=s===cs0,r=cur?rb:rs,pad=cur?6.5:4,a0=deg(s*3)+pad,a1=deg(s*3+3)-pad,mid=((deg(s*3+1.5)%360)+360)%360,bottom=mid>0&&mid<180,id=`sl3_${key}_${s}`;
+  /* path runs well past the section on both sides so no browser drops end glyphs (Safari renders wider); text stays centred */
+  for(let s=0;s<8;s++){const cur=s===cs0,ext=cur?28:18,r=cur?rb:rs,a0=deg(s*3)-ext,a1=deg(s*3+3)+ext,mid=((deg(s*3+1.5)%360)+360)%360,bottom=mid>0&&mid<180,id=`sl3_${key}_${s}`;
     const d=bottom?`M${fq(P(r,a1))}A${r} ${r} 0 0 0 ${fq(P(r,a0))}`:`M${fq(P(r,a0))}A${r} ${r} 0 0 1 ${fq(P(r,a1))}`;el('path',{id,d,fill:'none'},D);
     const t=el('text',{class:'sectlab'+(cur?' s3cur':' s3sm'),'dominant-baseline':'central'},G),tp=document.createElementNS(NS2,'textPath');tp.setAttribute('href','#'+id);tp.setAttribute('startOffset','50%');tp.setAttribute('text-anchor','middle');tp.textContent=SECT_NAMES[s];t.appendChild(tp);t.style.setProperty('--sc',skyLite(s*3+1.5));labs.push(t)}
   const upd=h=>{const cs=Math.floor(h/3)%8;labs.forEach((t,s)=>{t.classList.toggle('past',s<cs);t.classList.toggle('cur',s===cs)})};SECT_UPD[key]=upd;try{const n=new Date();upd(n.getHours()+n.getMinutes()/60)}catch(e){}return upd}

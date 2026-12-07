@@ -2666,7 +2666,7 @@ const cellsFace=lv=>lv===0&&FACE24!=='rays';
 /* names for each 3-hour part of the day, curved along the dial between the hour numbers */
 const SECT_NAMES=['Late night','Pre-dawn','Early morning','Late morning','Early afternoon','Late afternoon','Evening','Night'];
 var SECT_UPD={};
-function sectLabels(svg,key,P,deg,r){const NS2='http://www.w3.org/2000/svg',G=el('g',{class:'sectlabs','aria-hidden':'true','pointer-events':'none'},svg),D=el('defs',{},G),labs=[];
+function sectLabels(svg,key,P,deg,r){svg.style.overflow='visible';const NS2='http://www.w3.org/2000/svg',G=el('g',{class:'sectlabs','aria-hidden':'true','pointer-events':'none'},svg),D=el('defs',{},G),labs=[];
   const fq=q=>q[0].toFixed(2)+' '+q[1].toFixed(2);
   for(let s=0;s<8;s++){const a0=deg(s*3)+3,a1=deg(s*3+3)-3,mid=((deg(s*3+1.5)%360)+360)%360,bottom=mid>0&&mid<180,id=`sl_${key}_${s}`;
     const d=bottom?`M${fq(P(r,a1))}A${r} ${r} 0 0 0 ${fq(P(r,a0))}`:`M${fq(P(r,a0))}A${r} ${r} 0 0 1 ${fq(P(r,a1))}`;el('path',{id,d,fill:'none'},D);
@@ -2674,7 +2674,7 @@ function sectLabels(svg,key,P,deg,r){const NS2='http://www.w3.org/2000/svg',G=el
   const ctr=el('text',{class:'sectnow','text-anchor':'middle','dominant-baseline':'central'},svg);
   const upd=h=>{const cs=Math.floor(h/3)%8;labs.forEach((t,s)=>t.setAttribute('class','sectlab'+(s<cs?' past':s===cs?' cur':'')));if(ctr.textContent!==SECT_NAMES[cs])ctr.textContent=SECT_NAMES[cs];
     const dt=svg.querySelector('.tday');if(dt){try{const bb=dt.getBBox();if(bb.height){let y=bb.y+bb.height+8;const g=dt.closest('g[transform]');const m=g&&g.getAttribute('transform').match(/translate\(\s*(-?[\d.]+)[ ,]+(-?[\d.]+)/);if(m)y+=+m[2];ctr.setAttribute('x',C);ctr.setAttribute('y',y.toFixed(1))}}catch(e){}}};SECT_UPD[key]=upd;try{const n=new Date();upd(n.getHours()+n.getMinutes()/60)}catch(e){}return upd}
-function sectLabels3(svg,key,P,deg,rs,rb,w0){const NS2='http://www.w3.org/2000/svg',G=el('g',{class:'sectlabs s3','aria-hidden':'true','pointer-events':'none'},svg),D=el('defs',{},G),labs=[],cs0=Math.floor(w0/3)%8;
+function sectLabels3(svg,key,P,deg,rs,rb,w0){svg.style.overflow='visible';const NS2='http://www.w3.org/2000/svg',G=el('g',{class:'sectlabs s3','aria-hidden':'true','pointer-events':'none'},svg),D=el('defs',{},G),labs=[],cs0=Math.floor(w0/3)%8;
   const fq=q=>q[0].toFixed(2)+' '+q[1].toFixed(2);
   for(let s=0;s<8;s++){const cur=s===cs0,r=cur?rb:rs,pad=cur?6.5:4,a0=deg(s*3)+pad,a1=deg(s*3+3)-pad,mid=((deg(s*3+1.5)%360)+360)%360,bottom=mid>0&&mid<180,id=`sl3_${key}_${s}`;
     const d=bottom?`M${fq(P(r,a1))}A${r} ${r} 0 0 0 ${fq(P(r,a0))}`:`M${fq(P(r,a0))}A${r} ${r} 0 0 1 ${fq(P(r,a1))}`;el('path',{id,d,fill:'none'},D);

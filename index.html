@@ -2173,8 +2173,9 @@ function drawSector(svg,Z,sched){
   const HG=5,band=(RO-9-RI-HG)/6,rOf=r=>RI+r*band+(r>=3?HG:0),geo=(i,fr,s0)=>{const k=Math.floor(i/6),r=5-i%6,g=.7,d1=deg(Z.w0+k)+g,d2=deg(Z.w0+k+1)-g,r1=rOf(r)+1.2,r2=rOf(r)+band-1.2;
     return ann(r1,r2,d1+(d2-d1)*(s0||0),fr==null?d2:d1+(d2-d1)*fr)};
   const colors=[],cells=[],stars=[];
-  {const lf=el('filter',{id:'cellLight',filterUnits:'userSpaceOnUse',x:-300,y:-300,width:1400,height:1400,'color-interpolation-filters':'sRGB'},df);el('feGaussianBlur',{in:'SourceGraphic',stdDeviation:4,result:'h'},lf);{const ct=el('feComponentTransfer',{in:'h',result:'halo'},lf);el('feFuncA',{type:'linear',slope:.55},ct)}el('feMorphology',{in:'SourceAlpha',operator:'erode',radius:2.2,result:'er'},lf);el('feGaussianBlur',{in:'er',stdDeviation:2.6,result:'cb'},lf);el('feComposite',{in:'SourceGraphic',in2:'cb',operator:'in',result:'cc'},lf);el('feBlend',{in:'SourceGraphic',in2:'cc',mode:'screen',result:'core'},lf);el('feGaussianBlur',{in:'SourceAlpha',stdDeviation:1.6,result:'b'},lf);const sl=el('feSpecularLighting',{in:'b',surfaceScale:2.2,specularConstant:.75,specularExponent:18,'lighting-color':'#ffffff',result:'s'},lf);el('feDistantLight',{azimuth:235,elevation:50},sl);el('feComposite',{in:'s',in2:'SourceAlpha',operator:'in',result:'sp'},lf);const mg=el('feMerge',{},lf);['halo','core','sp'].forEach(x=>el('feMergeNode',{in:x},mg))}const CG=el('g',{class:'cglit'},G);
+  {const cgl=el('radialGradient',{id:'cellGlow',cx:'.5',cy:'.5',r:'.6'},df);[['0','#fffef5',.62],['.5','#fffbe6',.24],['1','#ffffff',0]].forEach(([o,c,q])=>el('stop',{offset:o,'stop-color':c,'stop-opacity':q},cgl));const csh=el('linearGradient',{id:'cellSheen',x1:'0',y1:'0',x2:'0',y2:'1'},df);[['0','#ffffff',.42],['.3','#ffffff',.12],['.55','#ffffff',0]].forEach(([o,c,q])=>el('stop',{offset:o,'stop-color':c,'stop-opacity':q},csh))}const HL=el('g',{'pointer-events':'none'},G);const CG=el('g',{filter:'url(#cellBevel)'},G);
   for(let i=0;i<18;i++){const t=Z.w0+Math.floor(i/6)+(i%6+.5)/6,b=sched.find(x=>t>=x.s&&t<x.e);colors.push(skyCol(t));cells.push(el('path',{d:geo(i),fill:colors[i]},CG));stars.push(isNight(t)?el('path',{d:geo(i),fill:'url(#nightStars)','pointer-events':'none'},CG):null)}
+  const GL=el('g',{'pointer-events':'none'},G),glows=cells.map((_,i)=>{const g=el('g',{},GL);el('path',{d:geo(i),fill:'url(#cellGlow)'},g);el('path',{d:geo(i),fill:'url(#cellSheen)',stroke:'#fff','stroke-opacity':.35,'stroke-width':.8},g);return g}),halos=cells.map((_,i)=>{const g=el('g',{fill:'none',stroke:colors[i],'stroke-linejoin':'round'},HL);[[9,.1],[5.5,.18],[3,.3]].forEach(([w,o])=>el('path',{d:geo(i),'stroke-width':w,'stroke-opacity':o},g));return g});
   const logOv=el('g',{class:'logov'},G);
   const prog=el('path',{d:geo(0,.02),fill:colors[0],class:'mprog'},G);
   
@@ -2198,7 +2199,7 @@ function drawSector(svg,Z,sched){
   {const PG=el('g',{class:'glass','pointer-events':'none','aria-hidden':'true'},svg),gp=ann(RI-3,RO+2,a1-.4,a2+.4);
     el('path',{d:gp,fill:'url(#paneHi)'},PG);el('path',{d:gp,fill:'none',stroke:'#fff','stroke-opacity':.22,'stroke-width':1.4,'stroke-linejoin':'round'},PG);
     el('path',{d:ann(RO+2,RO+5,a1-.4,a2+.4),fill:'#fff','fill-opacity':.1},PG);el('path',{d:ann(RI-6,RI-3,a1-.4,a2+.4),fill:'#000','fill-opacity':.25},PG)}
-  return {kind:'slice',Z,cells,stars,colors,prog,curOut,curHr,ringUpd,needle,dimUpd,logOv,mk:g=>el('path',{},g),TG,ccx:CX,ccy:CYY,a,b,lastM:-1,N:18,UM:10,shape:(e,i,fr,s0)=>e.setAttribute('d',geo(i,fr,s0))};
+  return {kind:'slice',Z,cells,glows,halos,stars,colors,prog,curOut,curHr,ringUpd,needle,dimUpd,logOv,mk:g=>el('path',{},g),TG,ccx:CX,ccy:CYY,a,b,lastM:-1,N:18,UM:10,shape:(e,i,fr,s0)=>e.setAttribute('d',geo(i,fr,s0))};
 }
 function drawSlice(svg,Z,sched){
   if(Z.level===1)return FACE3==='candles'?drawCandles(svg,Z,sched):drawSector(svg,Z,sched);
@@ -2641,7 +2642,7 @@ function zoomTick(now,h){
   const Z=zWin(zoomLevel,h);
   if(!zparts||zparts.Z.w0!==Z.w0||zparts.Z.level!==Z.level||zparts.ver!==builtFor||zparts.f3!==FACE3||zparts.f1!==FACE1||zparts.f24!==FACE24){zsvg.setAttribute('viewBox',Z.level===2?'-44 -92 448 556':'-20 -10 400 400');zparts=Z.level>=1?drawSlice(zsvg,Z,schedFor(now)):cellsFace(Z.level)?(FACE24==='candles'?drawCandles24:drawCells24)(zsvg,Z,schedFor(now)):drawZoom(zsvg,Z,schedFor(now));zparts.ver=builtFor;zparts.f3=FACE3;zparts.f1=FACE1;zparts.f24=FACE24;buildRaysFor(Z)}
   if(zparts.kind==='slice'){const P=zparts,mins=(h-Z.w0)*60,m=Math.max(0,Math.min(P.N-1,Math.floor(mins/P.UM+1e-9))),fr=P.UM===1?(now.getSeconds()+now.getMilliseconds()/1000)/60:(mins-m*P.UM)/P.UM;
-    if(P.lastM!==m){P.lastM=m;if(P.stars)P.stars.forEach((st,i)=>{if(st)st.style.display=i<=m?'none':''});P.cells.forEach((c,i)=>{if(i<=m){c.setAttribute('fill','#2a2d36');c.setAttribute('fill-opacity','1')}else{c.setAttribute('fill',P.colors[i]);c.setAttribute('fill-opacity','.95')}if(P.kind==='slice')c.setAttribute('filter',i<=m?'url(#cellBevel)':'url(#cellLight)')});
+    if(P.lastM!==m){P.lastM=m;if(P.stars)P.stars.forEach((st,i)=>{if(st)st.style.display=i<=m?'none':''});P.cells.forEach((c,i)=>{if(i<=m){c.setAttribute('fill','#2a2d36');c.setAttribute('fill-opacity','1')}else{c.setAttribute('fill',P.colors[i]);c.setAttribute('fill-opacity','.95')}});if(P.glows)P.glows.forEach((g,i)=>{g.style.display=i<=m?'none':''});if(P.halos)P.halos.forEach((g,i)=>{g.style.display=i<=m?'none':''});
       P.shape(P.curOut,m);if(P.curHr)P.curHr(m);if(P.ringUpd)P.ringUpd(h);
       if(P.logOv&&CLOCK_ACTS){while(P.logOv.firstChild)P.logOv.removeChild(P.logOv.firstChild);P.logC=[];
         P.cells.forEach((c,i)=>{const cs=loggedAll(now,P.Z.w0*60+i*P.UM+Math.floor(P.UM/2)),k=cs.length;P.logC[i]=cs[0]||null;if(!k)return;

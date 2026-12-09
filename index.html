@@ -2575,7 +2575,7 @@ function renderDay(now,h){const dv=document.getElementById('dayView');if(!dv)ret
     if(k%6===0){const sv=document.createElementNS(NS,'svg');sv.setAttribute('viewBox','0 0 24 24');sv.setAttribute('class','dv-sky');lab.prepend(sv);skyIcon(sv,k,12,12,22,k&&k+1<=hn?'past':'')}
     const tr=document.createElement('div');tr.className='dv-track';tr.addEventListener('click',ev=>{if(ev.target.closest('.dv-bar'))return;const r=tr.getBoundingClientRect(),fr=Math.max(0,Math.min(.999,(ev.clientX-r.left)/r.width)),st=k*60+(fr<.5?0:30);CLIP?pasteAt(st,dayKey(now)):openLogAt(st,st+30,dayKey(now))});
     if(k===hn){const u=document.createElement('div');u.className='dv-used';u.style.width=((h%1)*100)+'%';tr.appendChild(u)}
-    const a0=k*60,a1=a0+60,seg=L.map(e=>({e,s:Math.max(e.s,a0),t:Math.min(e.e,a1)})).filter(x=>x.t>x.s).sort((x,y)=>x.s-y.s||y.t-x.t),lanes=[];
+    const a0=k*60,a1=a0+60,CR=(L._cr||(L._cr=(()=>{const o={};L.slice().sort((a,b)=>a.s-b.s||b.e-a.e).forEach(e=>{const c=String(actById(e.a).color).toLowerCase();if(!(c in o))o[c]=Object.keys(o).length});return o})())),cRk=e=>CR[String(actById(e.a).color).toLowerCase()]??99,seg=L.map(e=>({e,s:Math.max(e.s,a0),t:Math.min(e.e,a1)})).filter(x=>x.t>x.s).sort((x,y)=>cRk(x.e)-cRk(y.e)||x.s-y.s||y.t-x.t),lanes=[];
     seg.forEach(x=>{let i=lanes.findIndex(end=>end<=x.s);if(i<0){i=lanes.length;lanes.push(0)}lanes[i]=x.t;x.l=i});
     const nl=Math.max(1,lanes.length),LH=40;if(seg.length){row.classList.add('has');tr.style.height=(nl*LH+6)+'px'}
     const OUTS=seg.filter(x=>x.e.e>a1).sort((p,q)=>p.l-q.l),INS=seg.filter(x=>x.e.s<a0).sort((p,q)=>p.l-q.l);

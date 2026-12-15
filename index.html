@@ -2727,12 +2727,12 @@ function openWeekArt(now){let ov=document.getElementById('weekArt');if(!ov){ov=d
     document.body.appendChild(ov);const close=()=>{ov.hidden=true};ov.querySelector('.wa-x').addEventListener('click',close);ov.querySelector('.wa-p').addEventListener('click',()=>{const d=new Date(ov._d);d.setDate(d.getDate()-7);openWeekArt(d)});ov.querySelector('.wa-in').addEventListener('change',e=>{const v=e.target.value;if(v)openWeekArt(new Date(v+'T12:00'))});ov.querySelector('.wa-n').addEventListener('click',()=>{const d=new Date(ov._d);d.setDate(d.getDate()+7);openWeekArt(d)});ov.addEventListener('click',e=>{if(e.target===ov)close()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!ov.hidden)close()})}
   ov.hidden=false;ov._d=new Date(now);const N='http://www.w3.org/2000/svg',mk=(t,a,p)=>{const e=document.createElementNS(N,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e},f=v=>v.toFixed(1);
   const sd=new Date(now);sd.setHours(0,0,0,0);const st=new Date(sd);st.setDate(sd.getDate()-sd.getDay());const t0=new Date();t0.setHours(0,0,0,0);const nowM=new Date().getHours()*60+new Date().getMinutes();
-  const days=Array.from({length:7},(_,i)=>{const d=new Date(st);d.setDate(st.getDate()+i);let L0=[];try{L0=dayEntries(d).filter(e=>e.e>e.s&&!e.x)}catch(q){}return {d,L:dayThreads(L0),isT:+d===+t0,past:d<t0}});
+  const days=Array.from({length:7},(_,i)=>{const d=new Date(st);d.setDate(st.getDate()+i);let L0=[];try{L0=dayEntries(d).filter(e=>e.e>e.s&&!e.x)}catch(q){}const L=L0.map(e=>{const a=actById(e.a);return {s:e.s,e:e.e,color:a.color,em:a.catEm||a.em,cat:a.catName||a.name}}).sort((a,b)=>a.s-b.s||b.e-a.e);return {d,L,isT:+d===+t0,past:d<t0}});
   /* lanes for the whole week: one per colour, more where the same colour overlaps itself */
   const tot={};days.forEach(D=>D.L.forEach(x=>{tot[x.cat]=tot[x.cat]||{m:0,color:x.color,em:x.em};tot[x.cat].m+=x.e-x.s}));
-  const colOrder=[...new Set(Object.values(tot).sort((a,b)=>b.m-a.m).map(v=>v.color))],laneOf={};let nL=0;
+  const cm={};days.forEach(D=>D.L.forEach(x=>{cm[x.color]=(cm[x.color]||0)+x.e-x.s}));const colOrder=Object.keys(cm).sort((a,b)=>cm[b]-cm[a]),laneOf={};let nL=0;
   colOrder.forEach(c=>{let sub=1;days.forEach(D=>{const xs=D.L.filter(x=>x.color===c),ln=[];xs.forEach(x=>{let j=ln.findIndex(e=>e<=x.s);if(j<0){j=ln.length;ln.push(0)}ln[j]=x.e;x._sub=j});sub=Math.max(sub,ln.length)});laneOf[c]=nL;nL+=sub});
-  nL=Math.max(1,Math.min(nL,8));
+  nL=Math.max(1,nL);
   const W=340,DH=460,GAP=0,AX=46,SX=AX+6,SW=11,LX=SX+SW+8,LW=W-LX-8,H=7*DH+6*GAP+40,yAt=(i,m)=>H-20-i*(DH+GAP)-(m/1440)*DH;
   const svg=mk('svg',{viewBox:`0 0 ${W} ${H}`,width:W,height:H,class:'artpic',role:'img'});mk('rect',{x:0,y:0,width:W,height:H,rx:14,fill:'#0b0f1e'},svg);mk('rect',{x:LX,y:f(yAt(6,1440)),width:LW,height:f(yAt(0,0)-yAt(6,1440)),rx:8,fill:'#ffffff','fill-opacity':.045,stroke:'#ffffff','stroke-opacity':.08},svg);
   days.forEach((D,i)=>{const y0=yAt(i,0),y1=yAt(i,1440);
@@ -2743,7 +2743,7 @@ function openWeekArt(now){let ov=document.getElementById('weekArt');if(!ov){ov=d
     for(let h=0;h<24;h++){const ya=yAt(i,(h+1)*60),yb=yAt(i,h*60),gone=D.past||(D.isT&&(h+1)*60<=nowM);mk('rect',{x:SX,y:f(ya),width:SW,height:f(yb-ya+.3),fill:gone?'#4a4f5c':skyCol(h+.5)},svg);
       if(D.isT&&h*60<nowM&&(h+1)*60>nowM)mk('rect',{x:SX,y:f(yAt(i,nowM)),width:SW,height:f(yb-yAt(i,nowM)),fill:'#4a4f5c'},svg)}
     /* activities, in their lanes */
-    const lw=LW/nL;D.L.forEach(x=>{const ln=(laneOf[x.color]||0)+(x._sub||0);if(ln>=nL)return;const ya=yAt(i,x.e),yb=yAt(i,x.s);mk('rect',{x:f(LX+ln*lw+1.5),y:f(ya+.5),width:f(lw-3),height:f(Math.max(2,yb-ya-1)),rx:3,fill:x.color,'fill-opacity':.95},svg)});
+    const lw=LW/nL;D.L.forEach(x=>{const ln=(laneOf[x.color]||0)+(x._sub||0);const ya=yAt(i,x.e),yb=yAt(i,x.s);mk('rect',{x:f(LX+ln*lw+1.5),y:f(ya+.5),width:f(lw-3),height:f(Math.max(2,yb-ya-1)),rx:3,fill:x.color,'fill-opacity':.95},svg)});
     if(D.isT){const y=yAt(i,nowM);mk('line',{x1:SX-3,x2:LX+LW,y1:f(y),y2:f(y),stroke:'#ff2d55','stroke-width':2,'stroke-linecap':'round'},svg)}
     /* bold border at the day's midnight, the sign on it pointing up into the day */
     const lab=D.d.toLocaleDateString(undefined,{weekday:'short',day:'numeric'}).toUpperCase(),gone=D.past||D.isT,bc=gone?'#6b7080':'#ffd34d',sg=mk('g',{},svg);

@@ -3828,13 +3828,13 @@ var SYNC=(function(){
       for(;;){const r=await api('GET','/v1/pull?since='+(cfg.cursor||0));
         for(const it of r.items){cfg.cursor=Math.max(cfg.cursor||0,it.seq);let rec;try{rec=JSON.parse(dec.decode(await unseal(k.aes,it.blob)))}catch(e){continue}
           if(!rec||typeof rec.id!=='string'||it.ts<=(cfg.ts[rec.id]||0))continue;
-          if(rec.id.startsWith('set:')&&!it.deleted){let lv=null;try{lv=localStorage.getItem(rec.id.slice(4))}catch(e){}if(lv!==null&&cfg.snap[rec.id]!==recHash({k:'set',d:lv}))continue}
+          if(rec.id.startsWith('set:')&&(it.deleted||!SYNC_KEYS.includes(rec.id.slice(4)))){cfg.ts[rec.id]=it.ts;continue}if(rec.id.startsWith('set:')&&!it.deleted){let lv=null;try{lv=localStorage.getItem(rec.id.slice(4))}catch(e){}if(lv!==null&&cfg.snap[rec.id]!==recHash({k:'set',d:lv}))continue}
           apply(rec.id,rec,!!it.deleted);cfg.ts[rec.id]=it.ts;changed=true;if(it.deleted)delete cfg.snap[rec.id];else cfg.snap[rec.id]=recHash(rec)}
         if(!r.more)break}
       if(changed){rawSave();rerender()}
       const R=localRecords(),now=Date.now(),out=[];
       for(const id in R){const h=recHash(R[id]);if(cfg.snap[id]!==h)out.push({id,h,rec:Object.assign({id},R[id]),del:0})}
-      for(const id in cfg.snap)if(!R[id])out.push({id,h:null,rec:{id},del:1});
+      for(const id in cfg.snap)if(!R[id]&&!id.startsWith('set:'))out.push({id,h:null,rec:{id},del:1});
       for(let i=0;i<out.length;i+=100){const ch=out.slice(i,i+100);
         const items=await Promise.all(ch.map(async o=>({sid:await sidOf(o.id),blob:await seal(k.aes,enc.encode(JSON.stringify(o.rec))),ts:now,deleted:o.del})));
         await api('POST','/v1/push',{items});ch.forEach(o=>{cfg.ts[o.id]=now;if(o.del)delete cfg.snap[o.id];else cfg.snap[o.id]=o.h});save()}

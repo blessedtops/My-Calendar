@@ -3294,7 +3294,7 @@ function planAsk(){const due=planDue();let bar=document.getElementById('planAsk'
   bar.querySelector('.pa-ed').onclick=()=>{openEntryEditor(e,k)};
   bar.querySelector('.pa-later').onclick=()=>{PLAN_SNOOZE[k+'|'+e.s+'|'+e.a]=Date.now()+15*60e3;bar.remove();document.documentElement.classList.remove('planon');setTimeout(planAsk,300)}}
 setInterval(()=>{try{planAsk()}catch(e){}},15000);window.addEventListener('load',()=>setTimeout(()=>{try{planAsk()}catch(e){}},1500));
-function saveLogs(){const tk=dayKey(new Date());for(const k in logs)(logs[k]||[]).forEach(e=>{delete e._l;delete e.l;if(k>tk&&!e.x)e.pl=1});try{localStorage.setItem('activityLog',JSON.stringify(logs))}catch(e){}setTimeout(()=>{try{planAsk()}catch(q){}},200)}
+function saveLogs(){const n0=new Date(),tk=dayKey(n0),nm0=n0.getHours()*60+n0.getMinutes();for(const k in logs)(logs[k]||[]).forEach(e=>{delete e._l;delete e.l;if(!e.x&&!e.cf&&(k>tk||(k===tk&&e.s>nm0)))e.pl=1});try{localStorage.setItem('activityLog',JSON.stringify(logs))}catch(e){}setTimeout(()=>{try{planAsk()}catch(q){}},200)}
 function dayKey(d){return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`}
 function mm2t(m){m=Math.max(0,Math.min(1440,Math.round(m)));if(CLK12){const H=Math.floor(m/60)%24;return `${H%12||12}:${pad(m%60)} ${H<12?'AM':'PM'}`}return `${pad(Math.floor(m/60)%24)}:${pad(m%60)}`}
 function t2mm(v,end){if(!v)return NaN;const [H,M]=v.split(':').map(Number);let x=H*60+M;if(end&&x===0)x=1440;return x}

@@ -3282,8 +3282,27 @@ function saveActs(){if(MAN_DRAFT){MAN_DRAFT.dirty=true;manBar();return}try{local
 /* planned events: confirm on the day once they start */
 function planDue(){const n=new Date(),nm=n.getHours()*60+n.getMinutes(),out=[];for(let i=0;i<8;i++){const d=new Date(n);d.setDate(d.getDate()-i);const k=dayKey(d);(logs[k]||[]).forEach(e=>{if(e.pl&&!e.x&&(i>0||e.s<=nm)&&!(PLAN_SNOOZE[k+'|'+e.s+'|'+e.a]>Date.now()))out.push([k,e,i])})}return out.sort((a,b)=>a[2]-b[2]||a[1].s-b[1].s)}
 var PLAN_SNOOZE={};
+/* mbira (thumb piano) chime for check-ins, made with Web Audio; iOS only lets audio play after the page has been touched once */
+var MBIRA_AC=null,PLAN_RANG={};
+function mbiraCtx(){try{if(!MBIRA_AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;MBIRA_AC=new C()}if(MBIRA_AC.state==='suspended')MBIRA_AC.resume();return MBIRA_AC}catch(e){return null}}
+['pointerdown','touchend','keydown'].forEach(t=>document.addEventListener(t,function u(){const c=mbiraCtx();if(c&&c.state==='running')document.removeEventListener(t,u,true)},true));
+function mbiraNote(c,f,t0,v){const out=c.createGain();out.gain.value=v;out.connect(c.destination);
+  const tone=c.createBiquadFilter();tone.type='lowpass';tone.frequency.value=5200;tone.Q.value=.3;tone.connect(out);
+  /* key modes: clamped metal tine overtones are inharmonic (about 1 : 6.2 : 17.5); the high ones die fast and give the 'tink' */
+  [[1,1,2.2],[2.003,.07,.9],[6.2,.32,.14],[17.4,.09,.045]].forEach(([r,a,d],i)=>{const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.setValueAtTime(f*r*1.012,t0);o.frequency.exponentialRampToValueAtTime(f*r,t0+.045);g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(a,t0+(i?.002:.006));g.gain.exponentialRampToValueAtTime(.0006,t0+d);o.connect(g);g.connect(tone);o.start(t0);o.stop(t0+d+.05)});
+  /* the buzz: rattling shells/caps, noise that pulses with the key's own vibration */
+  const len=Math.floor(c.sampleRate*1.4),nb=c.createBuffer(1,len,c.sampleRate),nd=nb.getChannelData(0);for(let i=0;i<len;i++)nd[i]=Math.random()*2-1;
+  const ns=c.createBufferSource();ns.buffer=nb;const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=3200;bp.Q.value=.9;
+  const rm=c.createGain();rm.gain.value=0;const mo=c.createOscillator();mo.frequency.value=f;const me=c.createGain();me.gain.setValueAtTime(0,t0);me.gain.linearRampToValueAtTime(.55,t0+.01);me.gain.exponentialRampToValueAtTime(.001,t0+.9);mo.connect(me);me.connect(rm.gain);
+  const bz=c.createGain();bz.gain.value=.16;ns.connect(bp);bp.connect(rm);rm.connect(bz);bz.connect(tone);ns.start(t0);ns.stop(t0+1.3);mo.start(t0);mo.stop(t0+1);
+  /* thumb strike on the board + gourd body thump */
+  const cl=c.createBuffer(1,Math.floor(c.sampleRate*.025),c.sampleRate),cd=cl.getChannelData(0);for(let i=0;i<cd.length;i++)cd[i]=(Math.random()*2-1)*Math.pow(1-i/cd.length,4);
+  const cs=c.createBufferSource();cs.buffer=cl;const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=900;const cg=c.createGain();cg.gain.value=.35;cs.connect(lp);lp.connect(cg);cg.connect(out);cs.start(t0);
+  const bo=c.createOscillator(),bg=c.createGain();bo.type='sine';bo.frequency.value=165;bg.gain.setValueAtTime(0,t0);bg.gain.linearRampToValueAtTime(.12,t0+.008);bg.gain.exponentialRampToValueAtTime(.0005,t0+.25);bo.connect(bg);bg.connect(out);bo.start(t0);bo.stop(t0+.3)}
+function mbiraChime(){const c=mbiraCtx();if(!c||c.state!=='running')return;const t=c.currentTime+.03;[[392,0,.5],[587.3,.2,.48]].forEach(([f,d,v])=>mbiraNote(c,f,t+d,v*.55))}
+
 function planAsk(){const due=planDue();let bar=document.getElementById('planAsk');if(!due.length){if(bar)bar.remove();document.documentElement.classList.remove('planon');return}
-  const [k,e,ago]=due[0],a=actById(e.a),sig=k+'|'+e.s+'|'+e.a+'|'+due.length;if(bar&&bar.dataset.sig===sig)return;if(!bar){bar=document.createElement('div');bar.id='planAsk';bar.className='planask';bar.setAttribute('role','alertdialog');document.body.appendChild(bar)}bar.dataset.sig=sig;bar.style.setProperty('--c',a.color);document.documentElement.classList.add('planon');
+  const [k,e,ago]=due[0],a=actById(e.a),sig=k+'|'+e.s+'|'+e.a+'|'+due.length;if(bar&&bar.dataset.sig===sig)return;if(!bar){bar=document.createElement('div');bar.id='planAsk';bar.className='planask';bar.setAttribute('role','alertdialog');document.body.appendChild(bar)}bar.dataset.sig=sig;{const rk=k+'|'+e.s+'|'+e.a;if(!PLAN_RANG[rk]){PLAN_RANG[rk]=1;try{mbiraChime()}catch(q){}}}bar.style.setProperty('--c',a.color);document.documentElement.classList.add('planon');
   const when=ago===0?(e.e<=new Date().getHours()*60+new Date().getMinutes()?'was planned today':'is starting'):ago===1?'was planned yesterday':`was planned ${ago} days ago`;
   bar.innerHTML='<div class="pa-q"><span class="pa-em"></span><span class="pa-t"><b></b><small></small></span></div><div class="pa-b"><button type="button" class="pa-yes">✓ It’s happening</button><button type="button" class="pa-no">Not happening ▾</button><button type="button" class="pa-ed">✎ Edit</button><button type="button" class="pa-later" aria-label="Ask me in 15 minutes">⏰ 15m</button></div><div class="pa-x" hidden><button type="button" data-x="missed">⏭ Missed</button><button type="button" data-x="cancelled">✕ Cancelled</button></div>';
   bar.querySelector('.pa-em').textContent=a.em;bar.querySelector('b').textContent=entLabel(e);bar.querySelector('small').textContent=`${mm2t(e.s)}–${mm2t(e.e)} · ${when}`+(due.length>1?` · ${due.length-1} more`:'');

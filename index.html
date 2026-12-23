@@ -211,7 +211,7 @@ html.zday .dayview{scrollbar-width:none;-ms-overflow-style:none}html.zday .dayvi
 .calmini.cur svg{box-shadow:0 0 0 3px #4ee38a,0 0 30px rgba(78,227,138,.6)!important}.calmini.past{filter:saturate(.7)}
 .dv-rsky{position:relative;overflow:hidden}.dv-rcut{position:absolute;top:0;bottom:0;width:1.5px;margin-left:-.75px;background:rgba(14,17,30,.75)}
 .dv-rbar{transition:height .25s}.dv-rfold{cursor:pointer}.dv-rfold::after{content:'⌄';position:absolute;right:4px;bottom:-2px;font-size:11px;color:#fff8;pointer-events:none}.dv-rfold.dv-ropen::after{content:'⌃';bottom:-6px}
-.dv-h .dv-plus.dv-plus2{width:auto!important;min-width:44px;height:24px!important;justify-content:center;padding:0 7px 0 5px;font:700 11px/1 Manrope,system-ui,sans-serif;display:inline-flex;align-items:center;gap:1px;font-variant-numeric:tabular-nums}.dv-pick{order:3;display:inline-flex;gap:5px}.dv-pick[hidden]{display:none}.dv-plus[hidden]{display:none}
+.dv-h .dv-plus.dv-plus2{width:auto!important;min-width:44px;height:24px!important;justify-content:center;padding:0 7px 0 5px;font:700 11px/1 Manrope,system-ui,sans-serif;display:inline-flex;align-items:center;gap:1px;font-variant-numeric:tabular-nums}.dv-adds{grid-column:-2/-1;display:flex;justify-content:space-between}.dv-adds .dv-add:first-child{align-items:flex-start}.dv-adds .dv-add:last-child{align-items:flex-end}.dv-add{all:unset;flex:0 0 72px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;padding:3px 0 5px;cursor:pointer;color:var(--hc,#fff);-webkit-tap-highlight-color:transparent}.dv-addb{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;height:16px;padding:0 7px;border-radius:999px;border:1px solid color-mix(in srgb,var(--sky,var(--hc,#ffd34d)) 70%,rgba(255,255,255,.45));background:color-mix(in srgb,var(--sky,var(--hc,#ffd34d)) 28%,rgba(12,15,30,.6));box-shadow:0 1px 3px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.14)}.dv-add svg{width:17px;height:8.5px;overflow:visible}.dv-add .tri{fill:color-mix(in srgb,var(--sky,var(--hc,#ffd34d)) 72%,#fff)}.dv-add .pls{fill:none;stroke:color-mix(in srgb,var(--sky,var(--hc,#ffd34d)) 45%,#fff);stroke-width:4;stroke-linecap:round}.dv-add:active .dv-addb{background:color-mix(in srgb,var(--sky,var(--hc,#ffd34d)) 60%,rgba(12,15,30,.6));transform:scale(.95)}.dv-add:focus-visible .dv-addb{outline:2px solid #fff;outline-offset:2px}.dv-row.past .dv-add{opacity:.4}.dv-pick{order:3;display:inline-flex;gap:5px}.dv-pick[hidden]{display:none}.dv-plus[hidden]{display:none}
 #dayView{touch-action:pan-y}
 html.focus.zday .exitfocus{right:auto;left:calc(14px + env(safe-area-inset-left,0px))}
 #dayView .dv-ribbon{z-index:20}
@@ -559,7 +559,7 @@ body{min-height:100%;background:var(--bg);background-image:radial-gradient(130% 
 .neon-tube{stroke:var(--neon);stroke-width:2.6px}
 .neon-core{stroke:var(--neon-core);stroke-width:.9px}
 .tnum{display:none}
-.tdate{font-family:"Poppins","Futura",system-ui,sans-serif;font-weight:600;font-size:15px;letter-spacing:.1em;fill:var(--date-ink);paint-order:stroke;stroke:var(--panel);stroke-width:3.5px;stroke-linejoin:round}
+:root{--d-mo:#9a5600;--d-da:#0d7a42;--d-yr:#1b5fc4;--d-sl:#6b7080}@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--d-mo:#ffc94d;--d-da:#4ee38a;--d-yr:#8ec5ff;--d-sl:#aab1c4}}:root[data-theme="dark"]{--d-mo:#ffc94d;--d-da:#4ee38a;--d-yr:#8ec5ff;--d-sl:#aab1c4}.tdate .dmo{fill:var(--d-mo)}.tdate .dda{fill:var(--d-da)}.tdate .dyr{fill:var(--d-yr)}.tdate .dsl{fill:var(--d-sl)}.tdate{font-family:"Poppins","Futura",system-ui,sans-serif;font-weight:600;font-size:15px;letter-spacing:-.01em;fill:var(--date-ink);paint-order:stroke;stroke:var(--panel);stroke-width:3.5px;stroke-linejoin:round}
 .neon-tube.neon-min,.neon-core.neon-min{font-size:39px}
 .tdot{fill:var(--neon);fill-opacity:1;stroke:var(--neon-core);stroke-width:1.2px;filter:url(#gNeonB)}
 .hgstream{animation:sandfall .5s linear infinite}
@@ -1562,6 +1562,8 @@ const hLab=h=>{h=((h%24)+24)%24;return CLK12?String(h%12||12):String(h)};
 const hLabAP=h=>{h=((h%24)+24)%24;return CLK12?(h%12||12)+(h<12?'am':'pm'):pad(h)};
 const hDig=d=>CLK12?String(d.getHours()%12||12):pad(d.getHours());
 const tShort=d=>CLK12?`${d.getHours()%12||12}:${pad(d.getMinutes())}${d.getHours()<12?'am':'pm'}`:`${pad(d.getHours())}:${pad(d.getMinutes())}`;
+/* main date: month, day and year each in their own colour */
+Object.defineProperty(SVGElement.prototype,'dayText',{configurable:true,set(v){this.textContent='';const p=String(v).split('/');['dmo','dda','dyr'].forEach((c,i)=>{const add=(t,k)=>{const q=document.createElementNS('http://www.w3.org/2000/svg','tspan');q.setAttribute('class',k);q.textContent=t;this.appendChild(q)};if(i)add('/','dsl');add(p[i]||'',c)})}});
 const dateStr=d=>`${pad(d.getMonth()+1)}/${pad(d.getDate())}/${d.getFullYear()}`;
 const hm=m=>`${Math.floor(m/60)}h ${pad(Math.floor(m%60))}m`;
 const pt=(h,r)=>{const a=(h/24*360-90+ROT)*Math.PI/180;return[C+r*Math.cos(a),CY+r*Math.sin(a)]};
@@ -1644,7 +1646,7 @@ function drawClock(svg,sched,opts){
     hh=mk2(C-10,'end');mm=mk2(C+10,'start');mm.forEach(x=>x.classList.add('neon-min'));
     el('circle',{cx:C,cy:CY-10,r:4.2,class:'tdot',filter:'url(#neonGlow)'},T);el('circle',{cx:C,cy:CY+10,r:4.2,class:'tdot',filter:'url(#neonGlow)'},T);
     dateTP=el('text',{class:'tdate tday',x:C,y:CY+34,'text-anchor':'middle','dominant-baseline':'central'},svg);
-    const dn=new Date();dateTP.textContent=dateStr(dn);
+    const dn=new Date();dateTP.dayText=dateStr(dn);
   }
   const work=sched.reduce((a,b)=>a+(b.work?b.e-b.s:0),0);
   const t=el('text',{x:C,y:CY+(big?4:14),'text-anchor':'middle','font-size':big?34:40,'font-weight':500,fill:'var(--fg)','font-family':'JetBrains Mono,monospace'},svg);
@@ -2116,7 +2118,7 @@ function tick(){
   safe(()=>raysPastUpd());
   safe(()=>{
     setHand(big,h);
-    if(big&&big.text){const tt=`${hDig(now)}:${pad(now.getMinutes())}`;big.text.textContent=tt;{const ds=dateStr(now);document.querySelectorAll('text.tday').forEach(e=>{if(e.textContent!==ds)e.textContent=ds})}if(big.hh){const a=hDig(now),b=pad(now.getMinutes());if(big.hh[0].textContent!==a){big.hh.forEach(x=>x.textContent=a);if(big.T){try{const dx=a.length<2?-big.hh[1].getComputedTextLength()/2:0;big.T.setAttribute('transform',`translate(${dx.toFixed(1)} -7)`)}catch(e){}}}big.mm.forEach(x=>{if(x.textContent!==b)x.textContent=b})}}
+    if(big&&big.text){const tt=`${hDig(now)}:${pad(now.getMinutes())}`;big.text.textContent=tt;{const ds=dateStr(now);document.querySelectorAll('text.tday').forEach(e=>{if(e.textContent!==ds)e.dayText=ds})}if(big.hh){const a=hDig(now),b=pad(now.getMinutes());if(big.hh[0].textContent!==a){big.hh.forEach(x=>x.textContent=a);if(big.T){try{const dx=a.length<2?-big.hh[1].getComputedTextLength()/2:0;big.T.setAttribute('transform',`translate(${dx.toFixed(1)} -7)`)}catch(e){}}}big.mm.forEach(x=>{if(x.textContent!==b)x.textContent=b})}}
     minis.forEach(m=>{if(m.isToday){setHand(m.parts,h);m.parts.text.textContent=tShort(now)}});
   });
   safe(()=>{if(window._raysRing)window._raysRing(h)});safe(()=>{for(const k in SECT_UPD)SECT_UPD[k](h)});
@@ -2333,7 +2335,7 @@ function drawSector(svg,Z,sched){
   const mk=(x,anchor)=>[el('text',{x,y:ty,'text-anchor':anchor,'dominant-baseline':'central',class:'neon-tube',filter:'url(#neonGlow)'},T),el('text',{x,y:ty,'text-anchor':anchor,'dominant-baseline':'central',class:'neon-core'},T)];
   const a=mk(CX-9,'end'),b=mk(CX+9,'start');b.forEach(x=>x.classList.add('neon-min'));a.forEach(x=>x.classList.add('neon-hr3'));
   el('circle',{cx:CX,cy:ty-9,r:3.8,class:'tdot',filter:'url(#neonGlow)'},T);el('circle',{cx:CX,cy:ty+9,r:3.8,class:'tdot',filter:'url(#neonGlow)'},T);
-  const dn=new Date();el('text',{class:'tdate tday',x:CX,y:CYY+36,'text-anchor':'middle','dominant-baseline':'central'},TG).textContent=dateStr(dn);
+  const dn=new Date();el('text',{class:'tdate tday',x:CX,y:CYY+36,'text-anchor':'middle','dominant-baseline':'central'},TG).dayText=dateStr(dn);
   topG=el('g',{'aria-hidden':'true'},svg);const needle=miniNeedle(el('g',{'aria-hidden':'true'},svg),(r,t)=>P(r,deg(t)),R-13.5,R+1.5,0),dimUpd=t=>{const hr=Math.floor(t);dimC.setAttribute('d',t-hr<.02?'':usedD(P,R-6,12.6,deg(hr)+.35,deg(t)))};
   /* crystal over the little clock face in the middle */
   {const gd=el('defs',{},svg),cp=el('clipPath',{id:'gclip3'},gd),Rg=R+4;el('circle',{cx:CX,cy:CYY,r:Rg},cp);const FG=el('g',{class:'glass','pointer-events':'none','aria-hidden':'true'},svg);
@@ -2465,7 +2467,7 @@ function drawSlice(svg,Z,sched){
   const mk=(x,anchor)=>[el('text',{x,y:ty,'text-anchor':anchor,'dominant-baseline':'central',class:'neon-tube',filter:'url(#neonGlow)'},T),el('text',{x,y:ty,'text-anchor':anchor,'dominant-baseline':'central',class:'neon-core'},T)];
   const a=mk(C-10,'end'),b=mk(C+10,'start');b.forEach(x=>x.classList.add('neon-min'));a.forEach(x=>x.classList.add('neon-hr'));
   el('circle',{cx:C,cy:ty-10,r:4.2,class:'tdot',filter:'url(#neonGlow)'},T);el('circle',{cx:C,cy:ty+10,r:4.2,class:'tdot',filter:'url(#neonGlow)'},T);
-  const dn=new Date();el('text',{class:'tdate tday',x:C,y:80,'text-anchor':'middle','dominant-baseline':'central'},TG).textContent=dateStr(dn);
+  const dn=new Date();el('text',{class:'tdate tday',x:C,y:80,'text-anchor':'middle','dominant-baseline':'central'},TG).dayText=dateStr(dn);
   if(three){const fg=el('g',{class:'zfrac','aria-label':`Block ${Z.w0/3+1} of 8`},svg);
     el('text',{x:C,y:-14,'text-anchor':'middle','dominant-baseline':'central',class:'zfrac-glow',filter:'url(#neonGlow)'},fg).textContent=`${Z.w0/3+1}/8`;
     el('text',{x:C,y:-14,'text-anchor':'middle','dominant-baseline':'central',class:'zfrac-core'},fg).textContent=`${Z.w0/3+1}/8`;}
@@ -2668,7 +2670,7 @@ function dvScrub(){const dv=document.getElementById('dayView');let sc=document.g
     sc.addEventListener('keydown',e=>{const cur=+(sc.getAttribute('aria-valuenow')||0);let h=null;if(e.key==='ArrowDown')h=cur+1;else if(e.key==='ArrowUp')h=cur-1;else if(e.key==='PageDown')h=cur+3;else if(e.key==='PageUp')h=cur-3;else if(e.key==='Home')h=0;else if(e.key==='End')h=23;if(h!=null){e.preventDefault();go(Math.max(0,Math.min(23,Math.round(h))),true)}});
     dv.addEventListener('scroll',()=>requestAnimationFrame(dvScrubPos),{passive:true});window.addEventListener('resize',()=>dvScrubPos())}
   sc.hidden=false;dvScrubPos()}
-function dvScan(h){const dv=document.getElementById('dayView');if(!dv||dv.hidden)return;const cr=dayOff===0?dv.querySelector('.dv-row.cur'):null;dv.querySelectorAll('.dv-scan').forEach(x=>{if(!cr||!cr.contains(x))x.remove()});if(!cr)return;const fr=Math.max(0,Math.min(1,h-Math.floor(h)));const H=cr.querySelector('.dv-h'),hn=H&&H.querySelector('.dv-hn'),pl=H&&H.querySelector('.dv-plus'),tr=cr.querySelector('.dv-track'),nl=cr.querySelector('.dv-now');if(!hn||!pl||!tr)return;let sn=H.querySelector('.dv-scan');if(!sn){sn=document.createElement('i');sn.className='dv-scan';sn.setAttribute('aria-hidden','true');H.appendChild(sn)}const HR=H.getBoundingClientRect(),TR=tr.getBoundingClientRect(),sx=TR.left+TR.width*fr-HR.left,ly=(()=>{const hb=H.querySelector('.dv-hb');if(hb){const r=hb.getBoundingClientRect();return r.top+r.height/2}return HR.bottom-3})();sn.style.left=sx.toFixed(1)+'px';cr.style.setProperty('--np',(fr*100).toFixed(2));cr.style.setProperty('--p1',(Math.min(1,fr*2)*100).toFixed(2)+'%');cr.style.setProperty('--p2',(Math.max(0,fr*2-1)*100).toFixed(2)+'%');if(nl){nl.style.left=(fr*100)+'%';nl.classList.add('dv-nowx');nl.style.top=(ly-TR.top).toFixed(1)+'px'}}
+function dvScan(h){const dv=document.getElementById('dayView');if(!dv||dv.hidden)return;const cr=dayOff===0?dv.querySelector('.dv-row.cur'):null;dv.querySelectorAll('.dv-scan').forEach(x=>{if(!cr||!cr.contains(x))x.remove()});if(!cr)return;const fr=Math.max(0,Math.min(1,h-Math.floor(h)));const H=cr.querySelector('.dv-h'),hn=H&&H.querySelector('.dv-hn'),tr=cr.querySelector('.dv-track'),nl=cr.querySelector('.dv-now');if(!hn||!tr)return;let sn=H.querySelector('.dv-scan');if(!sn){sn=document.createElement('i');sn.className='dv-scan';sn.setAttribute('aria-hidden','true');H.appendChild(sn)}const HR=H.getBoundingClientRect(),TR=tr.getBoundingClientRect(),sx=TR.left+TR.width*fr-HR.left,ly=(()=>{const hb=H.querySelector('.dv-hb');if(hb){const r=hb.getBoundingClientRect();return r.top+r.height/2}return HR.bottom-3})();sn.style.left=sx.toFixed(1)+'px';cr.style.setProperty('--np',(fr*100).toFixed(2));cr.style.setProperty('--p1',(Math.min(1,fr*2)*100).toFixed(2)+'%');cr.style.setProperty('--p2',(Math.max(0,fr*2-1)*100).toFixed(2)+'%');if(nl){nl.style.left=(fr*100)+'%';nl.classList.add('dv-nowx');nl.style.top=(ly-TR.top).toFixed(1)+'px'}}
 function dvScrubPos(){const sc=document.getElementById('dvScrub'),dv=document.getElementById('dayView');if(!sc||sc.hidden||!dv||dv.hidden)return;const R=[...dv.querySelectorAll('.dv-row')];if(R.length<24)return;
   const r=dv.getBoundingClientRect(),rb=dv.querySelector('.dv-ribbon'),top=r.top+(rb?rb.offsetHeight+10:0),lo=document.getElementById('logOpen'),lr=lo&&lo.offsetParent?lo.getBoundingClientRect():null,bot=Math.min(r.bottom-6,lr&&lr.left<r.right?lr.top-10:1e9),h=Math.max(80,bot-top);
   sc.style.top=top+'px';sc.style.height=h+'px';sc.style.left=(r.right-36)+'px';
@@ -2737,7 +2739,7 @@ function renderDay(now,h){const dv=document.getElementById('dayView');if(!dv)ret
     dv.appendChild(box)}
   const RA=[];for(let k=0;k<24;k++){const row=document.createElement('div');row.dataset.h=k;row.className='dv-row'+(k<hn?' past':k===hn?' cur':'')+(hn>=0&&hn<24&&k>=hn&&Math.floor(k/3)===Math.floor(hn/3)?' cursec':'')+(k%6===0&&k>0?' s6':'')+((k<6||k>=18)?' night':'');row.style.setProperty('--hc',hc(k));row.style.setProperty('--sky',skyCol(k+.5));
     const lab=document.createElement('div');lab.className='dv-h';const t=document.createElement('span');t.textContent=hLabAP(k);t.className='dv-hn';try{row.style.setProperty('--coinInk',textOn(skyCol(k+.5)))}catch(e){}lab.appendChild(t);{const hb=document.createElement('i');hb.className='dv-hb';hb.setAttribute('aria-hidden','true');hb.innerHTML='<b></b><b></b>';lab.appendChild(hb)}
-    {const pl=document.createElement('button');pl.type='button';pl.className='dv-plus';pl.textContent='+';pl.setAttribute('aria-label','Add an activity in the '+hLabAP(k)+' hour');const pick=document.createElement('span');pick.className='dv-pick';pick.hidden=true;[0,30].forEach(hm=>{const st=k*60+hm,b=document.createElement('button');b.type='button';b.className='dv-plus dv-plus2';b.textContent=mm2t(st);b.setAttribute('aria-label','Add an activity at '+mm2t(st));b.addEventListener('click',ev=>{ev.stopPropagation();pick.hidden=true;pl.hidden=false;CLIP?pasteAt(st,dayKey(now)):openLogAt(st,st+30,dayKey(now))});pick.appendChild(b)});pl.addEventListener('click',ev=>{ev.stopPropagation();document.querySelectorAll('.dv-pick:not([hidden])').forEach(q=>{q.hidden=true;q.previousSibling&&(q.previousSibling.hidden=false)});pl.hidden=true;pick.hidden=false;const off=e=>{if(!pick.contains(e.target)){pick.hidden=true;pl.hidden=false;document.removeEventListener('pointerdown',off,true)}};setTimeout(()=>document.addEventListener('pointerdown',off,true),0)});lab.appendChild(pl);lab.appendChild(pick)}
+    const adds=document.createElement('div');adds.className='dv-adds';[0,30].forEach(hm=>{const st=k*60+hm,b=document.createElement('button');b.type='button';b.className='dv-add';b.innerHTML='<span class="dv-addb"><svg viewBox="-14 -16.5 48 24" aria-hidden="true"><path class="tri" transform="rotate(-90)" d="M-4.26 -11.68L13.26 -1.32Q15.50 0.00 13.26 1.32L-4.26 11.68Q-6.50 13.00 -6.50 10.40L-6.50 -10.40Q-6.50 -13.00 -4.26 -11.68Z"/><path class="pls" d="M26 -11.5V2.5M19 -4.5H33"/></svg></span>';b.setAttribute('aria-label','Add an activity at '+mm2t(st));b.addEventListener('click',ev=>{ev.stopPropagation();CLIP?pasteAt(st,dayKey(now)):openLogAt(st,st+30,dayKey(now))});adds.appendChild(b)});
     if((k<6||k>=18)&&DAYTHEME==='road')lab.appendChild(dvStars(k));if(k%6===0){const sv=document.createElementNS(NS,'svg');sv.setAttribute('viewBox','0 0 24 24');sv.setAttribute('class','dv-sky');lab.prepend(sv);skyIcon(sv,k,12,12,22,k&&k+1<=hn?'past':'')}
     const tr=document.createElement('div');tr.className='dv-track';tr.addEventListener('click',ev=>{if(ev.target.closest('.dv-bar'))return;const r=tr.getBoundingClientRect(),fr=Math.max(0,Math.min(.999,(ev.clientX-r.left)/r.width)),st=k*60+(fr<.5?0:30);CLIP?pasteAt(st,dayKey(now)):openLogAt(st,st+30,dayKey(now))});
     if(k===hn){const u=document.createElement('div');u.className='dv-used';u.style.width=((h%1)*100)+'%';tr.appendChild(u)}
@@ -2756,7 +2758,7 @@ function renderDay(now,h){const dv=document.getElementById('dayView');if(!dv)ret
       b.title=`${x.e.pl?'Planned · ':''}${entLabel(x.e)} · ${mm2t(x.e.s)}–${mm2t(x.e.e)}${x.e.n?' · '+x.e.n:''}`;if(!x.e.run){b.setAttribute('role','button');b.tabIndex=0;b.setAttribute('aria-label','Edit '+b.title);const op=ev=>{ev.stopPropagation();if(CLIP){const r=tr.getBoundingClientRect(),fr=ev.clientX?Math.max(0,Math.min(.999,(ev.clientX-r.left)/r.width)):(x.s-a0)/60;pasteAt(k*60+(fr<.5?0:30),dayKey(now));return}openEntryEditor(x.e,dayKey(now))};b.addEventListener('click',op);b.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();op(ev)}})}tr.appendChild(b)});
     if(k===hn){const n=document.createElement('div');n.className='dv-now';n.style.left=((h%1)*100)+'%';const nm=document.createElement('span');nm.className='dv-nowm';nm.textContent=':'+String(Math.floor(h*60)%60).padStart(2,'0');n.appendChild(nm);tr.appendChild(n)}
     tr.setAttribute('aria-label',`${hhmm(k)} – ${seg.length?seg.map(x=>actById(x.e.a).name).join(', '):'nothing logged'}`);tr.setAttribute('role','img');
-    row.appendChild(lab);row.appendChild(tr);RA.push(row)}
+    row.appendChild(lab);row.appendChild(tr);row.appendChild(adds);RA.push(row)}
   const ROADT=DAYTHEME==='road';dv.classList.toggle('droad',ROADT);dv.classList.toggle('book',DAYBOOK&&!ROADT);(dUP()?RA.reverse():RA).forEach(r=>{if(ROADT){const k=+r.dataset.h;if(k===23)dv.appendChild(dvSign(24,h));dv.appendChild(r);if(k%3===0)dv.appendChild(dvSign(k,h))}else dv.appendChild(r)});dv.classList.toggle('dvroad',dUP());
   {const X=dayArchived(now);if(X.length){const sec=document.createElement('details');sec.className='dv-arch';const sm=document.createElement('summary');sm.textContent=`🗃 Missed & cancelled · ${X.length}`;sec.appendChild(sm);
     X.forEach(e=>{const a=actById(e.a),b=document.createElement('button');b.type='button';b.className='dv-xi';b.style.setProperty('--c',a.color);b.innerHTML='<span class="xt"></span><span class="xn"></span><span class="xk"></span>';
@@ -2968,7 +2970,7 @@ function drawRoad24(svg,Z,sched){
   const mk=(xx,anchor)=>[el('text',{x:xx,y:ty,'text-anchor':anchor,'dominant-baseline':'central',class:'neon-tube rdtime',filter:'url(#neonGlow)'},T),el('text',{x:xx,y:ty,'text-anchor':anchor,'dominant-baseline':'central',class:'neon-core rdtime'},T)];
   const a=mk(tx-6,'end'),b=mk(tx+6,'start');b.forEach(z=>z.classList.add('neon-min'));a.forEach(z=>z.classList.add('neon-hr3'));
   el('circle',{cx:tx,cy:ty-6,r:2.6,class:'tdot',filter:'url(#neonGlow)'},T);el('circle',{cx:tx,cy:ty+6,r:2.6,class:'tdot',filter:'url(#neonGlow)'},T);
-  el('text',{class:'tdate tday',x:tx+62,y:ty,'text-anchor':'start','dominant-baseline':'central'},TG).textContent=dateStr(new Date());
+  el('text',{class:'tdate tday',x:tx+62,y:ty,'text-anchor':'start','dominant-baseline':'central'},TG).dayText=dateStr(new Date());
   svg.setAttribute('aria-label','24 hour road: an upright road from midnight at the bottom to midnight at the top, each hour a row of six 10-minute cells, the blue dot drives across and up');
   return {kind:'slice',Z,cells,stars,colors,prog,curOut,needle,logOv,mk:g=>el('path',{},g),TG,ccx:180,ccy:0,a,b,lastM:-1,N,UM,shape:(e,i,fr,s0)=>e.setAttribute('d',e===curOut?hourGeo(Math.floor(i/6)):geo(i,fr,s0))};
 }
@@ -3011,7 +3013,7 @@ function drawZig24(svg,Z,sched){
   const mk=(xx,anchor)=>[el('text',{x:xx,y:ty,'text-anchor':anchor,'dominant-baseline':'central',class:'neon-tube rdtime',filter:'url(#neonGlow)'},T),el('text',{x:xx,y:ty,'text-anchor':anchor,'dominant-baseline':'central',class:'neon-core rdtime'},T)];
   const a=mk(tx-6,'end'),b=mk(tx+6,'start');b.forEach(z=>z.classList.add('neon-min'));a.forEach(z=>z.classList.add('neon-hr3'));
   el('circle',{cx:tx,cy:ty-6,r:2.6,class:'tdot',filter:'url(#neonGlow)'},T);el('circle',{cx:tx,cy:ty+6,r:2.6,class:'tdot',filter:'url(#neonGlow)'},T);
-  el('text',{class:'tdate tday',x:tx+62,y:ty,'text-anchor':'start','dominant-baseline':'central'},TG).textContent=dateStr(new Date());
+  el('text',{class:'tdate tday',x:tx+62,y:ty,'text-anchor':'start','dominant-baseline':'central'},TG).dayText=dateStr(new Date());
   svg.setAttribute('aria-label','24 hour chevron: one zigzag line from midnight at the bottom to midnight at the top, each stroke across an hour of six 10-minute cells, the play button rides along the line');
   return {kind:'slice',Z,cells,stars:null,colors,prog,curOut,needle,logOv,mk:g=>el('path',{},g),TG,ccx:180,ccy:0,a,b,lastM:-1,N,UM,shape:(e,i,fr,s0)=>e.setAttribute('d',e===curOut?geo(i):geo(i,fr,s0))};
 }
@@ -3054,7 +3056,7 @@ function drawEgg24(svg,Z,sched){
   const mk=(xx,anchor)=>[el('text',{x:xx,y:ty,'text-anchor':anchor,'dominant-baseline':'central',class:'neon-tube rdtime',filter:'url(#neonGlow)'},T),el('text',{x:xx,y:ty,'text-anchor':anchor,'dominant-baseline':'central',class:'neon-core rdtime'},T)];
   const a=mk(tx-6,'end'),b=mk(tx+6,'start');b.forEach(z=>z.classList.add('neon-min'));a.forEach(z=>z.classList.add('neon-hr3'));
   el('circle',{cx:tx,cy:ty-6,r:2.6,class:'tdot',filter:'url(#neonGlow)'},T);el('circle',{cx:tx,cy:ty+6,r:2.6,class:'tdot',filter:'url(#neonGlow)'},T);
-  el('text',{class:'tdate tday',x:tx+62,y:ty,'text-anchor':'start','dominant-baseline':'central'},TG).textContent=dateStr(new Date());
+  el('text',{class:'tdate tday',x:tx+62,y:ty,'text-anchor':'start','dominant-baseline':'central'},TG).dayText=dateStr(new Date());
   svg.setAttribute('aria-label','24 hour egg: the hour rows of the day stacked inside an egg, midnight at the bottom, each hour six 10-minute cells, the play button marks the minute');
   return {kind:'slice',Z,cells,stars:null,colors,prog,curOut,needle,logOv,mk:g=>el('path',{},g),TG,ccx:180,ccy:0,a,b,lastM:-1,N,UM,shape:(e,i,fr,s0)=>e.setAttribute('d',e===curOut?geo(i):geo(i,fr,s0))};
 }
@@ -3102,7 +3104,7 @@ function drawMtn24(svg,Z,sched){
   const mk=(xx,anchor)=>[el('text',{x:xx,y:ty,'text-anchor':anchor,'dominant-baseline':'central',class:'neon-tube rdtime',filter:'url(#neonGlow)'},T),el('text',{x:xx,y:ty,'text-anchor':anchor,'dominant-baseline':'central',class:'neon-core rdtime'},T)];
   const a=mk(tx-6,'end'),b=mk(tx+6,'start');b.forEach(z=>z.classList.add('neon-min'));a.forEach(z=>z.classList.add('neon-hr3'));
   el('circle',{cx:tx,cy:ty-6,r:2.6,class:'tdot',filter:'url(#neonGlow)'},T);el('circle',{cx:tx,cy:ty+6,r:2.6,class:'tdot',filter:'url(#neonGlow)'},T);
-  el('text',{class:'tdate tday',x:tx+62,y:ty,'text-anchor':'start','dominant-baseline':'central'},TG).textContent=dateStr(new Date());
+  el('text',{class:'tdate tday',x:tx+62,y:ty,'text-anchor':'start','dominant-baseline':'central'},TG).dayText=dateStr(new Date());
   svg.setAttribute('aria-label','24 hour pyramid: the hour rows of the day as the stone courses of a great pyramid, midnight at the base and 11 PM at the tip, each hour six 10-minute cells, the play button marks the minute');
   return {kind:'slice',Z,cells,stars:null,colors,prog,curOut,needle,logOv,mk:g=>el('path',{},g),TG,ccx:180,ccy:0,a,b,lastM:-1,N,UM,shape:(e,i,fr,s0)=>e.setAttribute('d',e===curOut?geo(i):geo(i,fr,s0))};
 }
@@ -3129,7 +3131,7 @@ function drawStripe24(svg,Z,sched,RD){
   const mk=(xx,anchor)=>[el('text',{x:xx,y:ty,'text-anchor':anchor,'dominant-baseline':'central',class:'neon-tube',filter:'url(#neonGlow)'},T),el('text',{x:xx,y:ty,'text-anchor':anchor,'dominant-baseline':'central',class:'neon-core'},T)];
   const a=mk(C-9,'end'),b=mk(C+9,'start');b.forEach(q=>q.classList.add('neon-min'));a.forEach(q=>q.classList.add('neon-hr3'));
   el('circle',{cx:C,cy:ty-9,r:3.8,class:'tdot',filter:'url(#neonGlow)'},T);el('circle',{cx:C,cy:ty+9,r:3.8,class:'tdot',filter:'url(#neonGlow)'},T);
-  el('text',{class:'tdate tday',x:C+80,y:ty,'text-anchor':'start','dominant-baseline':'central'},TG).textContent=dateStr(new Date());
+  el('text',{class:'tdate tday',x:C+80,y:ty,'text-anchor':'start','dominant-baseline':'central'},TG).dayText=dateStr(new Date());
   if(RD)svg.setAttribute('aria-label','24 hour road: each hour is a lane driven upward through six 10-minute cells, with a blue location dot in the current cell');else svg.setAttribute('aria-label','24 hour stripe: the day as one ribbon of 10-minute slivers from midnight on the left to midnight on the right');
   return {kind:'slice',Z,cells,stars,colors,prog,curOut,needle,logOv,mk:g=>el('path',{},g),TG,ccx:C,ccy:ty,a,b,lastM:-1,N,UM,shape:(e,i,fr,s0)=>e.setAttribute('d',e===curOut?geo(i):geo(i,fr,s0,e===prog))};
 }
@@ -3170,7 +3172,7 @@ function drawCells24(svg,Z,sched){
   const mk=(x,anchor)=>[el('text',{x,y:ty,'text-anchor':anchor,'dominant-baseline':'central',class:'neon-tube',filter:'url(#neonGlow)'},T),el('text',{x,y:ty,'text-anchor':anchor,'dominant-baseline':'central',class:'neon-core'},T)];
   const a=mk(CX-9,'end'),b=mk(CX+9,'start');b.forEach(x=>x.classList.add('neon-min'));a.forEach(x=>x.classList.add('neon-hr3'));
   el('circle',{cx:CX,cy:ty-9,r:3.8,class:'tdot',filter:'url(#neonGlow)'},T);el('circle',{cx:CX,cy:ty+9,r:3.8,class:'tdot',filter:'url(#neonGlow)'},T);
-  el('text',{class:'tdate tday',x:CX,y:CYY+38,'text-anchor':'middle','dominant-baseline':'central'},TG).textContent=dateStr(new Date());
+  el('text',{class:'tdate tday',x:CX,y:CYY+38,'text-anchor':'middle','dominant-baseline':'central'},TG).dayText=dateStr(new Date());
   const ndB=miniNeedle(el('g',{'aria-hidden':'true'},svg),(r,t)=>P(r,deg(t)),R-13.5,R+1.5,0),needle=t=>{ndB(t);hls.forEach(([k,l])=>{const u=k<Math.floor(t);l.setAttribute('stroke',u?'#8b91a1':'#ffd34d');l.setAttribute('stroke-opacity',u?.55:.7)})},dimUpd=t=>{const hr=Math.floor(t);dimC.setAttribute('d',t-hr<.02?'':usedD(P,R-6,12.6,deg(hr)+.35,deg(t)))};
   svg.setAttribute('aria-label','24 hour cells: each hour is a column of six 10-minute cells that empty from the outside in');
   {const gd=el('defs',{},svg),cp=el('clipPath',{id:'gclipc'},gd);el('circle',{cx:CX,cy:CYY,r:196},cp);const GL=el('g',{class:'glass','pointer-events':'none','aria-hidden':'true'},svg);
@@ -3228,7 +3230,7 @@ function drawCandles24(svg,Z,sched){
   const mk=(x,anchor)=>[el('text',{x,y:ty,'text-anchor':anchor,'dominant-baseline':'central',class:'neon-tube',filter:'url(#neonGlow)'},T),el('text',{x,y:ty,'text-anchor':anchor,'dominant-baseline':'central',class:'neon-core'},T)];
   const a=mk(CX-9,'end'),b=mk(CX+9,'start');b.forEach(x=>x.classList.add('neon-min'));a.forEach(x=>x.classList.add('neon-hr3'));
   el('circle',{cx:CX,cy:ty-9,r:3.8,class:'tdot',filter:'url(#neonGlow)'},T);el('circle',{cx:CX,cy:ty+9,r:3.8,class:'tdot',filter:'url(#neonGlow)'},T);
-  el('text',{class:'tdate tday',x:CX,y:CYY+38,'text-anchor':'middle','dominant-baseline':'central'},TG).textContent=dateStr(new Date());
+  el('text',{class:'tdate tday',x:CX,y:CYY+38,'text-anchor':'middle','dominant-baseline':'central'},TG).dayText=dateStr(new Date());
   const ndB=miniNeedle(el('g',{'aria-hidden':'true',class:'ndsmall'},svg),(r,t)=>P(r,deg(t)),CR0+1.5,CR1-1.5,0),needle=t=>{ndB(t);flameUpd(t);const ng=svg.querySelector('.rcnums');if(ng&&ng!==svg.lastChild)svg.appendChild(ng)},dimUpd=t=>{const hr=Math.floor(t);dimC.setAttribute('d',t-hr<.02?'':usedD(P,CRm,CRW+.6,deg(hr)+.5,deg(t)))};
   svg.setAttribute('aria-label','24 hour candles: each hour is a candle of six 10-minute bands that burns from its tip toward the centre');
   {const gd=el('defs',{},svg),cp=el('clipPath',{id:'gclipc'},gd);el('circle',{cx:CX,cy:CYY,r:196},cp);const GL=el('g',{class:'glass','pointer-events':'none','aria-hidden':'true'},svg);
@@ -3308,7 +3310,7 @@ function drawCandles(svg,Z,sched){
   const mk=(x,anchor)=>[el('text',{x,y:ty,'text-anchor':anchor,'dominant-baseline':'central',class:'neon-tube',filter:'url(#neonGlow)'},T),el('text',{x,y:ty,'text-anchor':anchor,'dominant-baseline':'central',class:'neon-core'},T)];
   const a=mk(CX-9,'end'),b=mk(CX+9,'start');b.forEach(x=>x.classList.add('neon-min'));a.forEach(x=>x.classList.add('neon-hr3'));
   el('circle',{cx:CX,cy:ty-9,r:3.8,class:'tdot',filter:'url(#neonGlow)'},T);el('circle',{cx:CX,cy:ty+9,r:3.8,class:'tdot',filter:'url(#neonGlow)'},T);
-  const dn=new Date();el('text',{class:'tdate tday',x:CX,y:CYY+36,'text-anchor':'middle','dominant-baseline':'central'},TG).textContent=dateStr(dn);
+  const dn=new Date();el('text',{class:'tdate tday',x:CX,y:CYY+36,'text-anchor':'middle','dominant-baseline':'central'},TG).dayText=dateStr(dn);
   topG=el('g',{'aria-hidden':'true'},svg);const needle0=miniNeedle(el('g',{'aria-hidden':'true'},svg),(r,t)=>P(r,deg(t)),R-13.5,R+1.5,0),needle=t=>{needle0(t);flameUpd(t)},dimUpd=t=>{const hr=Math.floor(t);dimC.setAttribute('d',t-hr<.02?'':usedD(P,R-6,12.6,deg(hr)+.5,deg(t)))};
   /* crystal over the little clock face in the middle */
   {const gd=el('defs',{},svg),cp=el('clipPath',{id:'gclip3'},gd),Rg=R+4;el('circle',{cx:CX,cy:CYY,r:Rg},cp);const FG=el('g',{class:'glass','pointer-events':'none','aria-hidden':'true'},svg);
